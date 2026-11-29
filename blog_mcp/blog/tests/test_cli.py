@@ -3,6 +3,7 @@
 import io
 import os
 import socket
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -103,6 +104,33 @@ class TestHashPassword:
         assert stdout.getvalue() == ""
 
 
+class TestApiToken:
+    @pytest.mark.unit
+    def test_names_the_file_the_blog_uses_and_never_prints_the_token(self, settings):
+        out = io.StringIO()
+        assert entry.api_token_command(settings, out=out) == 0
+        location = settings.data_dir / "api_token"
+        token = location.read_text().strip()
+        assert token == entry.create_app(Settings(data_dir=settings.data_dir, password="long enough")).state.blog.api_token
+        assert f"cat {location}" in out.getvalue() and "BLOG_API_TOKEN" in out.getvalue()
+        assert token not in out.getvalue()
+
+    @pytest.mark.unit
+    def test_the_token_file_is_owner_only_and_stable(self, settings):
+        entry.api_token_command(settings, out=io.StringIO())
+        location = settings.data_dir / "api_token"
+        first = location.read_text()
+        entry.api_token_command(settings, out=io.StringIO())
+        assert location.read_text() == first and stat.S_IMODE(location.stat().st_mode) == 0o600
+
+    @pytest.mark.unit
+    def test_a_configured_token_is_neither_printed_nor_written(self, tmp_path):
+        out = io.StringIO()
+        entry.api_token_command(Settings(data_dir=tmp_path / "d", api_token="set-by-me"), out=out)
+        assert "set-by-me" not in out.getvalue() and "BLOG_API_TOKEN" in out.getvalue()
+        assert not (tmp_path / "d" / "api_token").exists()
+
+
 class TestStartingTheBlog:
     @pytest.fixture(autouse=True)
     def no_server(self, monkeypatch):
@@ -154,6 +182,27 @@ class TestStartingTheBlog:
         entry.run(settings, interactive=True, out=out)
         assert "plain text" in out.getvalue() and "old plaintext password" not in out.getvalue()
         assert not (settings.data_dir / "blog_password").exists()
+
+    @pytest.mark.unit
+    def test_says_how_a_remote_mcp_server_gets_the_token_without_showing_it(self, tmp_path):
+        out = io.StringIO()
+        entry.run(Settings(data_dir=tmp_path / "d", password="long enough"), interactive=False, out=out)
+        token = (tmp_path / "d" / "api_token").read_text().strip()
+        assert entry._TOKEN_COMMAND in out.getvalue() and token not in out.getvalue()
+
+    @pytest.mark.unit
+    def test_names_the_public_address(self, tmp_path):
+        out = io.StringIO()
+        entry.run(Settings(data_dir=tmp_path / "d", password="long enough", public_url="https://blog.example.com"),
+                  interactive=False, out=out)
+        assert "Public address: https://blog.example.com" in out.getvalue()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("hosts, warned", [(["blog.example.com"], True), (["blog.example.com", "127.0.0.1"], False)])
+    def test_warns_when_local_tools_would_be_refused(self, tmp_path, hosts, warned):
+        out = io.StringIO()
+        entry.run(Settings(data_dir=tmp_path / "d", password="long enough", allowed_hosts=hosts), interactive=False, out=out)
+        assert ("no loopback name" in out.getvalue()) is warned
 
     @pytest.mark.unit
     def test_warns_about_plain_http_off_loopback(self, tmp_path):

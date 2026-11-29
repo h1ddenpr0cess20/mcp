@@ -62,7 +62,7 @@ class TestPrivateByDefault:
     def test_post_page_renders_markdown(self, site, admin):
         publish(site, "Rendered", "## Section\n\nSome **bold** text.", tags=["a"])
         page = admin.get("/post/rendered").text
-        assert "<h2>Section</h2>" in page and "<strong>bold</strong>" in page
+        assert re.search(r'<h2 id="section-section">Section <a class="header-anchor"', page) and "<strong>bold</strong>" in page
         assert "<title>Rendered · Test Blog</title>" in page
         assert "Edit this post" in page
 

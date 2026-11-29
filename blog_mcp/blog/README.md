@@ -16,14 +16,15 @@ Open `http://127.0.0.1:9901` and log in as `owner`. The first time the blog star
 python blog_mcp/blog/blog.py set-password   # type a new password
 ```
 
-Then restart the blog.
+Then restart the blog. Two more commands help when the blog is hosted somewhere: `hash-password` prints a hash to use as `BLOG_PASSWORD_HASH`, and `api-token` shows where the API token is (and how to read it) for an MCP server on another machine.
 
 Then click **New post**. To choose your own password, title, or port, copy `blog_mcp/blog/.env.example` to `blog_mcp/blog/.env` and edit it.
 
 ## What You Get
 
 **Writing**
-- An editor with a live preview next to the text, so you see the rendered post as you type
+- An editor with a live preview next to the text, a formatting toolbar (`Ctrl/⌘+B`, `I`, `K`), and a live word count
+- Markdown with syntax-highlighted code blocks, tables, task lists, footnotes, automatic links, and linkable headings
 - Drafts and publishing: save a draft, publish when ready, unpublish later
 - Images: use the *Add image* button, paste from the clipboard, or drag a file into the editor
 - Tags, a custom URL, and an optional summary for each post
@@ -58,11 +59,18 @@ Copy `.env.example` to `.env` and edit as needed.
 | `BLOG_API_TOKEN` | *(generated)* | Token for the API; unset generates one into `$BLOG_DIR/api_token` |
 | `BLOG_PUBLIC` | `false` | `true` lets anyone read published posts |
 | `BLOG_PUBLIC_URL` | *(from the request)* | Address used in links the API returns, when behind a proxy |
+| `BLOG_MAX_ATTACHMENT_MB` | `25` | Largest file that can be attached to a post |
 | `BLOG_TLS_CERT` / `BLOG_TLS_KEY` | *(none)* | PEM files to serve HTTPS directly |
 
 ## Hosting It
 
-By default the blog listens on `127.0.0.1`, so only your own computer can reach it. To read it from your phone or another machine, or to leave it running all the time, see [`docs/configuration.md`](docs/configuration.md): it covers HTTPS, a reverse proxy, starting it at boot, and backups.
+By default the blog listens on `127.0.0.1`, so only your own computer can reach it. To read it from your phone or another machine, or to leave it running all the time, see [`docs/configuration.md`](docs/configuration.md): it covers HTTPS, a reverse proxy, starting it at boot, running it in Docker (a `Dockerfile` is in this folder), backups, a deployment checklist, and connecting an MCP server to a hosted blog.
+
+```bash
+cd blog_mcp/blog && docker build -t blog .
+docker run -it --rm -v blog-data:/data blog set-password
+docker run -d --name blog -p 127.0.0.1:9901:9901 -v blog-data:/data blog
+```
 
 ## The API
 

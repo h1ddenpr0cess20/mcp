@@ -250,6 +250,13 @@ class TestErrors:
             client.info()
 
     @pytest.mark.unit
+    def test_a_refused_host_name_points_at_the_allowlist(self, make_client):
+        client, _ = make_client(lambda m, u, k: make_response(400, text="Invalid host header"))
+        with pytest.raises(BlogError, match="BLOG_ALLOWED_HOSTS") as caught:
+            client.info()
+        assert "blog.test" in str(caught.value)
+
+    @pytest.mark.unit
     def test_connection_failure_says_how_to_start_the_blog(self, make_client):
         client, _ = make_client(lambda m, u, k: requests.exceptions.ConnectionError("Connection refused"))
         with pytest.raises(BlogUnreachable, match=r"python blog_mcp/blog/blog\.py"):

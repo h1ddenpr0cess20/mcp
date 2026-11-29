@@ -76,6 +76,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest pytest-mock
 
+      - name: Install the blog too, for the MCP server's end-to-end tests
+        if: matrix.server == 'blog_mcp'
+        run: python -m pip install -r blog/requirements.txt
+
       - name: Check dependency compatibility
         run: python -m pip check
 

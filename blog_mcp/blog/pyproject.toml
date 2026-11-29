@@ -10,6 +10,9 @@ dependencies = [
     "anyio>=4.14.2,<5",
     "python-multipart>=0.0.34",
     "markdown-it-py>=4.3.0",
+    "mdit-py-plugins>=0.7.0",
+    "linkify-it-py>=2.2.0",
+    "pygments>=2.21.0",
     "python-dotenv>=1.2.3",
 ]
 

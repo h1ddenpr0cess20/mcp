@@ -17,6 +17,9 @@ from urllib.parse import urlencode
 import pytest
 
 pytest.importorskip("markdown_it")
+pytest.importorskip("mdit_py_plugins")
+pytest.importorskip("linkify_it")
+pytest.importorskip("pygments")
 pytest.importorskip("multipart")
 BLOG_DIR = Path(__file__).resolve().parents[1] / "blog"
 if not (BLOG_DIR / "blog_app").is_dir():
