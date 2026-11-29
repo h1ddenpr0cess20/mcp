@@ -46,9 +46,74 @@
     window.clearTimeout(timer);
     timer = window.setTimeout(renderPreview, 250);
   }
-  body.addEventListener("input", function () { dirty = true; schedulePreview(); });
-  form.addEventListener("input", function () { dirty = true; });
+  // --- word count and the unsaved-changes marker ---
+  var wordCount = document.getElementById("word-count");
+  var dirtyMark = document.getElementById("dirty");
+  function countWords() {
+    if (!wordCount) { return; }
+    var words = body.value.replace(/[#*_`>\[\]()!-]/g, " ").split(/\s+/).filter(Boolean).length;
+    wordCount.textContent = words + (words === 1 ? " word" : " words") + " · " + Math.max(1, Math.ceil(words / 200)) + " min read";
+  }
+  function markDirty() {
+    dirty = true;
+    if (dirtyMark) { dirtyMark.hidden = false; }
+  }
+  body.addEventListener("input", function () { markDirty(); countWords(); schedulePreview(); });
+  form.addEventListener("input", markDirty);
+  countWords();
   renderPreview();
+
+  // --- formatting toolbar and shortcuts: wrap the selection, or insert a placeholder ---
+  var toolbar = form.querySelector(".toolbar");
+  function wrap(before, after, placeholder) {
+    var start = body.selectionStart;
+    var end = body.selectionEnd;
+    var chosen = body.value.slice(start, end) || placeholder;
+    body.setRangeText(before + chosen + after, start, end, "end");
+    body.selectionStart = start + before.length;
+    body.selectionEnd = start + before.length + chosen.length;
+  }
+  function prefixLines(prefix, numbered) {
+    var value = body.value;
+    var start = value.lastIndexOf("\n", body.selectionStart - 1) + 1;
+    var end = body.selectionEnd;
+    var lines = value.slice(start, end).split("\n");
+    var text = lines.map(function (line, i) { return (numbered ? (i + 1) + ". " : prefix) + line; }).join("\n");
+    body.setRangeText(text, start, end, "end");
+  }
+  var formats = {
+    bold: function () { wrap("**", "**", "bold text"); },
+    italic: function () { wrap("*", "*", "italic text"); },
+    code: function () { wrap("`", "`", "code"); },
+    link: function () { wrap("[", "](https://)", "link text"); },
+    heading: function () { prefixLines("## "); },
+    quote: function () { prefixLines("> "); },
+    list: function () { prefixLines("- "); },
+    ordered: function () { prefixLines("", true); },
+    codeblock: function () { wrap("\n```\n", "\n```\n", "code"); }
+  };
+  function applyFormat(name) {
+    body.focus();
+    formats[name]();
+    markDirty();
+    countWords();
+    schedulePreview();
+  }
+  if (toolbar) {
+    toolbar.hidden = false; // only useful with JavaScript, so it is hidden in the HTML
+    toolbar.addEventListener("click", function (event) {
+      var button = event.target.closest && event.target.closest("button[data-md]");
+      if (button) { applyFormat(button.getAttribute("data-md")); }
+    });
+  }
+  body.addEventListener("keydown", function (event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) { return; }
+    var name = { b: "bold", i: "italic", k: "link" }[event.key.toLowerCase()];
+    if (name) {
+      event.preventDefault();
+      applyFormat(name);
+    }
+  });
 
   // --- images ---
   function insertAtCursor(text) {
@@ -57,7 +122,8 @@
     body.value = body.value.slice(0, start) + text + body.value.slice(end);
     body.selectionStart = body.selectionEnd = start + text.length;
     body.focus();
-    dirty = true;
+    markDirty();
+    countWords();
     schedulePreview();
   }
   function upload(file) {

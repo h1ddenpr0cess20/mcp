@@ -23,7 +23,7 @@ Then click **New post**. To choose your own password, title, or port, copy `blog
 ## What You Get
 
 **Writing**
-- An editor with a live preview next to the text, so you see the rendered post as you type
+- An editor with a live preview next to the text, a formatting toolbar (`Ctrl/⌘+B`, `I`, `K`), and a live word count
 - Drafts and publishing: save a draft, publish when ready, unpublish later
 - Images: use the *Add image* button, paste from the clipboard, or drag a file into the editor
 - Tags, a custom URL, and an optional summary for each post

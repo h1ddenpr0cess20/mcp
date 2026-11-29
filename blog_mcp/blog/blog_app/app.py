@@ -203,6 +203,7 @@ class BlogApp:
             "indexable": self.settings.public,
             "public": self.settings.public,
             "base": self.public_base(request),
+            "path": request.url.path,
         }
 
     def not_found(self, request: Request, message: str = "That page does not exist.") -> HTMLResponse:
