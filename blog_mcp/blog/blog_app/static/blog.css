@@ -268,3 +268,46 @@ pre.code code { background: none; padding: 0; }
   .bar button, .bar .button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* --- Markdown extras: code highlighting, heading links, task lists, footnotes --- */
+.post-body pre.highlight[data-lang] { position: relative; padding-top: 2rem; }
+.post-body pre.highlight[data-lang]::before { content: attr(data-lang); position: absolute; top: .55rem; left: 1.1rem;
+  font: 600 11px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.post-body code, .post-body pre { font-family: var(--mono); }
+.header-anchor { margin-left: .35em; color: var(--muted); text-decoration: none; font-weight: 400; opacity: 0; }
+h2:hover > .header-anchor, h3:hover > .header-anchor, h4:hover > .header-anchor, .header-anchor:focus { opacity: 1; }
+.post-body .contains-task-list { list-style: none; padding-left: .2rem; }
+.post-body .task-list-item-checkbox { width: auto; padding: 0; margin: 0 .5rem 0 0; vertical-align: -.1em; accent-color: var(--accent); }
+.post-body .footnotes { font: 15px/1.6 var(--ui); color: var(--soft); }
+.post-body .footnotes-sep { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1rem; }
+.post-body .footnote-ref a { text-decoration: none; font: 600 .75em var(--ui); }
+
+/* syntax colors (Pygments token classes) */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs, .highlight .cpf { color: #6e7781; font-style: italic; }
+.highlight .cp { color: #8250df; }
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kr, .highlight .kp, .highlight .ow, .highlight .nt { color: #cf222e; }
+.highlight .kc, .highlight .kt { color: #0550ae; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sh, .highlight .sx, .highlight .sr, .highlight .ss,
+.highlight .dl, .highlight .sd { color: #0a3069; }
+.highlight .si, .highlight .se { color: #953800; }
+.highlight .nf, .highlight .fm, .highlight .nd { color: #8250df; }
+.highlight .nc, .highlight .nn, .highlight .ne { color: #953800; }
+.highlight .nb, .highlight .bp, .highlight .na { color: #0550ae; }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo, .highlight .mb, .highlight .il { color: #0550ae; }
+.highlight .nv, .highlight .vi, .highlight .vg { color: #953800; }
+.highlight .gd { color: #82071e; background: #ffebe9; }
+.highlight .gi { color: #116329; background: #dafbe1; }
+.highlight .gh, .highlight .gu { color: #0550ae; font-weight: 600; }
+.highlight .err { color: #cf222e; }
+@media (prefers-color-scheme: dark) {
+  .highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs, .highlight .cpf { color: #8b949e; }
+  .highlight .cp, .highlight .nf, .highlight .fm, .highlight .nd { color: #d2a8ff; }
+  .highlight .k, .highlight .kd, .highlight .kn, .highlight .kr, .highlight .kp, .highlight .ow, .highlight .nt, .highlight .err { color: #ff7b72; }
+  .highlight .kc, .highlight .kt, .highlight .nb, .highlight .bp, .highlight .na, .highlight .gh, .highlight .gu,
+  .highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo, .highlight .mb, .highlight .il { color: #79c0ff; }
+  .highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sh, .highlight .sx, .highlight .sr, .highlight .ss,
+  .highlight .dl, .highlight .sd { color: #a5d6ff; }
+  .highlight .si, .highlight .se, .highlight .nc, .highlight .nn, .highlight .ne, .highlight .nv, .highlight .vi, .highlight .vg { color: #ffa657; }
+  .highlight .gd { color: #ffdcd7; background: #67060c; }
+  .highlight .gi { color: #aff5b4; background: #033a16; }
+}

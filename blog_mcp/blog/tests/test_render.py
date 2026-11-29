@@ -56,6 +56,62 @@ class TestRenderMarkdown:
         assert render_markdown(None) == ""
 
 
+class TestRichMarkdown:
+    @pytest.mark.unit
+    def test_fenced_code_is_highlighted(self):
+        html = render_markdown("```python\ndef f():\n    return 1\n```")
+        assert '<pre class="highlight" data-lang="python"><code class="language-python">' in html
+        assert '<span class="k">def</span>' in html and '<span class="nf">f</span>' in html
+
+    @pytest.mark.unit
+    def test_highlighted_code_is_still_escaped(self):
+        html = render_markdown("```html\n</code></pre><script>alert(1)</script>\n```")
+        assert "<script" not in html and html.count("</code></pre>") == 1 and '<span class="nt">script</span>' in html
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("info", ['bad"><script>alert(1)</script>', "x onmouseover=alert(1)", "' onload='x"])
+    def test_a_hostile_language_name_cannot_inject_markup(self, info):
+        html = render_markdown(f"```{info}\ncode\n```")
+        assert "<script" not in html and "onmouseover=" not in html and "onload=" not in html
+        assert html.count("<pre") == 1 and "code\n</code></pre>" in html
+
+    @pytest.mark.unit
+    def test_an_unknown_language_is_plain_but_labeled(self):
+        html = render_markdown("```notalanguage\na < b\n```")
+        assert 'data-lang="notalanguage"' in html and "a &lt; b" in html and "<span" not in html
+
+    @pytest.mark.unit
+    def test_code_without_a_language(self):
+        html = render_markdown("```\nplain\n```")
+        assert html.startswith('<pre class="highlight"><code>plain')
+
+    @pytest.mark.unit
+    def test_task_lists(self):
+        html = render_markdown("- [x] done\n- [ ] todo")
+        assert 'checked="checked" disabled="disabled" type="checkbox"> done' in html and "todo" in html
+
+    @pytest.mark.unit
+    def test_footnotes(self):
+        html = render_markdown("Claim.[^1]\n\n[^1]: Source.")
+        assert 'class="footnote-ref"' in html and 'class="footnotes"' in html and "Source." in html
+
+    @pytest.mark.unit
+    def test_bare_urls_become_links(self):
+        html = render_markdown("See https://example.com for more.")
+        assert '<a href="https://example.com" rel="noopener noreferrer">https://example.com</a>' in html
+
+    @pytest.mark.unit
+    def test_headings_get_prefixed_anchors(self):
+        html = render_markdown("## Body\n\n### Editor")
+        assert 'id="section-body"' in html and 'id="section-editor"' in html and 'href="#section-body"' in html
+        assert 'id="body"' not in html and 'id="editor"' not in html  # ids the editor page itself uses
+
+    @pytest.mark.unit
+    def test_typography(self):
+        html = render_markdown('"Quoted" -- and...')
+        assert "“Quoted”" in html and "–" in html and "…" in html
+
+
 class TestPlainText:
     @pytest.mark.unit
     def test_strips_syntax(self):
