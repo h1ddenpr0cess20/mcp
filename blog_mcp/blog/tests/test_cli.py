@@ -3,6 +3,7 @@
 import io
 import os
 import socket
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -105,30 +106,29 @@ class TestHashPassword:
 
 class TestApiToken:
     @pytest.mark.unit
-    def test_prints_the_token_the_blog_uses(self, settings):
-        stdout = io.StringIO()
-        assert entry.api_token_command(settings, stdout=stdout, out=io.StringIO()) == 0
-        printed = stdout.getvalue().strip()
-        assert printed and printed == entry.create_app(Settings(data_dir=settings.data_dir, password="long enough")).state.blog.api_token
+    def test_names_the_file_the_blog_uses_and_never_prints_the_token(self, settings):
+        out = io.StringIO()
+        assert entry.api_token_command(settings, out=out) == 0
+        location = settings.data_dir / "api_token"
+        token = location.read_text().strip()
+        assert token == entry.create_app(Settings(data_dir=settings.data_dir, password="long enough")).state.blog.api_token
+        assert f"cat {location}" in out.getvalue() and "BLOG_API_TOKEN" in out.getvalue()
+        assert token not in out.getvalue()
 
     @pytest.mark.unit
-    def test_is_stable_across_calls(self, settings):
-        first, second = io.StringIO(), io.StringIO()
-        entry.api_token_command(settings, stdout=first, out=io.StringIO())
-        entry.api_token_command(settings, stdout=second, out=io.StringIO())
-        assert first.getvalue() == second.getvalue()
+    def test_the_token_file_is_owner_only_and_stable(self, settings):
+        entry.api_token_command(settings, out=io.StringIO())
+        location = settings.data_dir / "api_token"
+        first = location.read_text()
+        entry.api_token_command(settings, out=io.StringIO())
+        assert location.read_text() == first and stat.S_IMODE(location.stat().st_mode) == 0o600
 
     @pytest.mark.unit
-    def test_a_configured_token_is_printed_and_no_file_is_made(self, tmp_path):
-        stdout = io.StringIO()
-        entry.api_token_command(Settings(data_dir=tmp_path / "d", api_token="set-by-me"), stdout=stdout, out=io.StringIO())
-        assert stdout.getvalue() == "set-by-me\n" and not (tmp_path / "d" / "api_token").exists()
-
-    @pytest.mark.unit
-    def test_only_the_token_goes_to_stdout(self, settings):
-        stdout, out = io.StringIO(), io.StringIO()
-        entry.api_token_command(settings, stdout=stdout, out=out)
-        assert len(stdout.getvalue().splitlines()) == 1 and "BLOG_API_TOKEN" in out.getvalue()
+    def test_a_configured_token_is_neither_printed_nor_written(self, tmp_path):
+        out = io.StringIO()
+        entry.api_token_command(Settings(data_dir=tmp_path / "d", api_token="set-by-me"), out=out)
+        assert "set-by-me" not in out.getvalue() and "BLOG_API_TOKEN" in out.getvalue()
+        assert not (tmp_path / "d" / "api_token").exists()
 
 
 class TestStartingTheBlog:

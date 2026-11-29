@@ -16,7 +16,7 @@ Open `http://127.0.0.1:9901` and log in as `owner`. The first time the blog star
 python blog_mcp/blog/blog.py set-password   # type a new password
 ```
 
-Then restart the blog. Two more commands help when the blog is hosted somewhere: `hash-password` prints a hash to use as `BLOG_PASSWORD_HASH`, and `api-token` prints the API token to give an MCP server on another machine.
+Then restart the blog. Two more commands help when the blog is hosted somewhere: `hash-password` prints a hash to use as `BLOG_PASSWORD_HASH`, and `api-token` shows where the API token is (and how to read it) for an MCP server on another machine.
 
 Then click **New post**. To choose your own password, title, or port, copy `blog_mcp/blog/.env.example` to `blog_mcp/blog/.env` and edit it.
 

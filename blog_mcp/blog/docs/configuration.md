@@ -282,7 +282,7 @@ docker run -d --name blog --restart unless-stopped -p 127.0.0.1:9901:9901 -v blo
   blog
 
 # the API token, for the MCP server
-docker run --rm -v blog-data:/data blog api-token
+docker exec blog cat /data/api_token
 ```
 
 Any setting from this page can be passed with `-e` (or `--env-file`). In the container `BLOG_HOST` is `0.0.0.0` so Docker can forward the port; the startup warning about listening without TLS is expected, and is why the example publishes the port on `127.0.0.1` only. If the proxy runs in another container on a Docker network instead, set `FORWARDED_ALLOW_IPS` to its address (see [Behind a Reverse Proxy](#behind-a-reverse-proxy)) and do not publish the port at all.
@@ -337,13 +337,14 @@ The [`blog_mcp`](../../README.md) server manages posts through the API. It needs
 
 When the blog is hosted somewhere else (a server, a container, behind a proxy):
 
-1. Where the blog runs, print its API token:
+1. Where the blog runs, find its API token:
 
     ```bash
-    python blog_mcp/blog/blog.py api-token     # or: docker run --rm -v blog-data:/data blog api-token
+    python blog_mcp/blog/blog.py api-token     # says which file holds it, and how to read it
+    docker exec blog cat /data/api_token       # in Docker
     ```
 
-    The token is generated the first time it is needed and stays the same afterwards. To pick your own instead, set `BLOG_API_TOKEN` on the blog.
+    `api-token` never prints the token itself, so it stays out of terminal scrollback and logs. The token is generated the first time it is needed and stays the same afterwards. To pick your own instead, set `BLOG_API_TOKEN` on the blog.
 
 2. Where the MCP server runs, set:
 

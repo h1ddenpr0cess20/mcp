@@ -25,5 +25,5 @@ EXPOSE 9901
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('BLOG_PORT', '9901'), timeout=4)"]
 
-# `docker run ... blog` starts the blog; `docker run -it ... blog set-password` (or api-token) runs a command.
+# `docker run ... blog` starts the blog; `docker run -it ... blog set-password` runs a command.
 ENTRYPOINT ["python", "blog.py"]

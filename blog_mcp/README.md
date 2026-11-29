@@ -60,7 +60,7 @@ Copy `.env.example` to `.env` and edit as needed. The blog reads `blog_mcp/blog/
 
 The blog can run on a server, in Docker, or behind a reverse proxy (see the blog's [hosting guide](blog/docs/configuration.md#deployment-checklist)). To manage it from here:
 
-1. Where the blog runs, print its API token: `python blog_mcp/blog/blog.py api-token` (or `docker run --rm -v blog-data:/data blog api-token`).
+1. Where the blog runs, find its API token: `python blog_mcp/blog/blog.py api-token` says which file holds it (in Docker: `docker exec blog cat /data/api_token`).
 2. Here, set `BLOG_URL=https://blog.example.com` and `BLOG_API_TOKEN=<that token>`.
 3. Call `get_blog_info`: it says `blog_running: true` when connected, or what to fix.
 

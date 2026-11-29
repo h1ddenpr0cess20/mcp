@@ -3,7 +3,7 @@
     python blog.py                  start the blog
     python blog.py set-password     choose a new login password
     python blog.py hash-password    print a hash to use as BLOG_PASSWORD_HASH
-    python blog.py api-token        print the API token, for an MCP server on another machine
+    python blog.py api-token        show where the API token is, for an MCP server on another machine
 
 This is the program that hosts the blog. It needs nothing else running; the MCP
 server one folder up (server.py) is a separate program that manages posts through this
@@ -55,7 +55,7 @@ def startup_lines(settings: Settings, blog, chose_password: bool = False) -> lis
     else:
         lines.append(
             "[blog] An MCP server on this computer (same BLOG_DIR) finds the API token by itself. "
-            f"For one elsewhere, print it with: {_TOKEN_COMMAND}"
+            f"For one elsewhere, find it with: {_TOKEN_COMMAND}"
         )
     if not _LOOPBACK & set(settings.allowed_hosts):
         lines.append(
@@ -109,16 +109,22 @@ def hash_password_command(ask=getpass.getpass, out=None, stdout=None) -> int:
     return 0
 
 
-def api_token_command(settings: Settings, stdout=None, out=None) -> int:
-    """Print the API token, so an MCP server on another machine can be given it as BLOG_API_TOKEN."""
-    out, stdout = out or sys.stderr, stdout or sys.stdout
+def api_token_command(settings: Settings, out=None) -> int:
+    """Say where the API token is, so it can be given to an MCP server on another machine.
+
+    The token itself is never printed: it stays in its owner-only file (or in BLOG_API_TOKEN), so it does
+    not end up in terminal scrollback, shell logs, or CI output."""
+    out = out or sys.stdout
+    handoff = "Give it to the MCP server as BLOG_API_TOKEN, together with BLOG_URL=<this blog's https:// address>."
     if settings.api_token:
-        token = settings.api_token
-    else:
-        store = BlogStore(settings.data_dir)  # makes the data folder (owner-only) if this is a brand new blog
-        token = load_or_create_secret(store.data_dir / "api_token", 32)  # the same file the blog itself uses
-    stdout.write(token + "\n")
-    out.write("[blog] Give that to the MCP server as BLOG_API_TOKEN, together with BLOG_URL=<this blog's https:// address>.\n")
+        out.write(f"[blog] The API token is the value of BLOG_API_TOKEN in this blog's settings. {handoff}\n")
+        return 0
+    store = BlogStore(settings.data_dir)  # makes the data folder (owner-only) if this is a brand new blog
+    location = store.data_dir / "api_token"
+    load_or_create_secret(location, 32)  # create it now if the blog has never started; the blog uses this same file
+    out.write(f"[blog] The API token is in {location} (readable only by you). Read it with:\n")
+    out.write(f"    cat {location}\n")
+    out.write(f"[blog] {handoff}\n")
     return 0
 
 
@@ -160,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("set-password", help="choose a new login password")
     commands.add_parser("hash-password", help="print a password hash for BLOG_PASSWORD_HASH")
-    commands.add_parser("api-token", help="print the API token, for an MCP server on another machine")
+    commands.add_parser("api-token", help="show where the API token is, for an MCP server on another machine")
     args = parser.parse_args(argv)
     settings = Settings.from_env()
     if args.command == "set-password":
