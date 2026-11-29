@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "FastMCP server for Yahoo Finance data via yfinance."
 requires-python = ">=3.9"
 dependencies = [
-    "fastmcp>=4.0.4",
+    "fastmcp>=4.1.8",
     "yfinance>=1.7.0",
 ]
 
@@ -45,14 +45,14 @@ exclude_lines = [
 dev = [
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
-    "pytest-mock>=3.15.1",
+    "pytest-mock>=3.17.0",
     "black>=26.5.1",
-    "isort>=9.0.1",
+    "isort>=9.0.2",
     "flake8>=7.4.1",
     "mypy>=2.3.1",
 ]
 test = [
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
-    "pytest-mock>=3.15.1",
+    "pytest-mock>=3.17.0",
 ]
