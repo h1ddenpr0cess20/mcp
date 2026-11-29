@@ -324,10 +324,13 @@ def editor_page(ctx: dict, post: dict | None, form: dict, error: str = "", notic
     content = f"""<div class="head"><h2>{heading} {state}</h2></div>{banner}{flash}
 <form method="post" action="{action}" id="editor" class="editor" data-csrf="{_e(ctx.get('csrf') or '')}">
 {_csrf_field(ctx)}{version}
-<label>Title <input name="title" value="{_e(form.get('title', ''))}" maxlength="200" placeholder="A title for your post" required autofocus></label>
+<label>Title <input name="title" value="{_e(form.get('title', ''))}" maxlength="200"
+placeholder="A title for your post" required autofocus></label>
 <div class="row">
-<label>Address <span class="field-hint">/post/…</span> <input name="slug" value="{_e(form.get('slug', ''))}" maxlength="100" placeholder="Made from the title if empty"></label>
-<label>Tags <span class="field-hint">comma separated</span> <input name="tags" value="{_e(form.get('tags', ''))}" placeholder="python, notes"></label>
+<label>Address <span class="field-hint">/post/…</span> <input name="slug" value="{_e(form.get('slug', ''))}" maxlength="100"
+placeholder="Made from the title if empty"></label>
+<label>Tags <span class="field-hint">comma separated</span> <input name="tags" value="{_e(form.get('tags', ''))}"
+placeholder="python, notes"></label>
 </div>
 <label>Summary <textarea name="summary" rows="2" maxlength="500"
 placeholder="Optional. Shown in lists; defaults to the start of the post.">{_e(form.get('summary', ''))}</textarea></label>
@@ -339,10 +342,12 @@ placeholder="Optional. Shown in lists; defaults to the start of the post.">{_e(f
 <input id="image-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden></span></div>
 <div class="toolbar" role="toolbar" aria-label="Formatting" hidden>
 <button type="button" data-md="heading" title="Heading">H</button><button type="button" data-md="bold" title="Bold (Ctrl/⌘+B)">B</button>
-<button type="button" data-md="italic" title="Italic (Ctrl/⌘+I)"><i>I</i></button><button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
+<button type="button" data-md="italic" title="Italic (Ctrl/⌘+I)"><i>I</i></button>
+<button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
 <span class="divider"></span>
 <button type="button" data-md="link" title="Link (Ctrl/⌘+K)">Link</button><button type="button" data-md="quote" title="Quote">“ ”</button>
-<button type="button" data-md="list" title="Bulleted list">• List</button><button type="button" data-md="ordered" title="Numbered list">1. List</button>
+<button type="button" data-md="list" title="Bulleted list">• List</button>
+<button type="button" data-md="ordered" title="Numbered list">1. List</button>
 <button type="button" data-md="codeblock" title="Code block">Code block</button>
 </div>
 <textarea id="body" name="body" rows="26" spellcheck="true" placeholder="Write in Markdown…">{_e(form.get('body', ''))}</textarea>
@@ -352,7 +357,9 @@ placeholder="Optional. Shown in lists; defaults to the start of the post.">{_e(f
 <div id="preview" class="post-body preview" aria-live="polite"></div>
 </div>
 </div>
-<div class="bar">{''.join(buttons)}{view}<span class="meta hint"><span id="word-count"></span><span id="dirty" class="unsaved" hidden>Unsaved changes</span><span><kbd>Ctrl/⌘</kbd> <kbd>S</kbd> saves</span></span></div>
+<div class="bar">{''.join(buttons)}{view}<span class="meta hint"><span id="word-count"></span>
+<span id="dirty" class="unsaved" hidden>Unsaved changes</span>
+<span><kbd>Ctrl/⌘</kbd> <kbd>S</kbd> saves</span></span></div>
 </form>{attachments_editor(ctx, post)}{delete}"""
     return layout(ctx, heading, content, editor=True)
 
