@@ -15,6 +15,8 @@ How to install, run, host, and back up the blog.
 - [Reaching the Blog from Other Devices](#reaching-the-blog-from-other-devices)
 - [Behind a Reverse Proxy](#behind-a-reverse-proxy)
 - [Keeping It Running](#keeping-it-running)
+- [Running in Docker](#running-in-docker)
+- [Deployment Checklist](#deployment-checklist)
 - [Backups](#backups)
 - [Connecting the MCP Server](#connecting-the-mcp-server)
 
@@ -103,10 +105,11 @@ A health check for monitors is available at `/healthz` (answers `ok`, no login n
 | `password_hash` | Salted hash of the login password (the password itself is never stored) |
 | `api_token`     | Generated API token (only when `BLOG_API_TOKEN` is unset) |
 | `secret_key`    | Key that signs login sessions |
+| `attachments/`  | Files attached to posts |
 
 A new `BLOG_DIR` is created with mode `0700` and the files in it are `0600`. A directory that already exists is left as it is, so pointing `BLOG_DIR` at a shared folder does not change its permissions.
 
-Limits: titles up to 200 characters, summaries up to 500, bodies up to 1,000,000, up to 20 tags per post (50 characters each), and images up to 8 MB.
+Limits: titles up to 200 characters, summaries up to 500, bodies up to 1,000,000, up to 20 tags per post (50 characters each), images up to 8 MB, and attached files up to `BLOG_MAX_ATTACHMENT_MB` (default 25).
 
 ---
 
@@ -202,9 +205,29 @@ BLOG_PUBLIC_URL=https://blog.example.com
 BLOG_ALLOWED_HOSTS=blog.example.com,127.0.0.1,localhost
 ```
 
-The app rejects requests whose `Host` header is not in `BLOG_ALLOWED_HOSTS`; list each public hostname and any hostname or LAN IP your proxy/client actually sends. Do not use `*` on an internet-facing deployment. `BLOG_PUBLIC_URL` fixes canonical links to the intended origin instead of reflecting request headers.
+The app rejects requests whose `Host` header is not in `BLOG_ALLOWED_HOSTS` (with a plain `400 Invalid host header`; the MCP server reports this as "The blog refused the host name ..."). Keep `127.0.0.1` in the list if anything on the same machine, such as a health check or an MCP server, talks to the blog directly; list each public hostname and any hostname or LAN IP your proxy/client actually sends. Do not use `*` on an internet-facing deployment. `BLOG_PUBLIC_URL` fixes canonical links to the intended origin instead of reflecting request headers.
 
-The blog trusts `X-Forwarded-Proto` and `X-Forwarded-For` only from `127.0.0.1` (uvicorn's default; change it with the `FORWARDED_ALLOW_IPS` environment variable). That is what makes the session cookie `Secure` over HTTPS and makes login lockouts apply to each visitor rather than to the proxy.
+The blog trusts `X-Forwarded-Proto` and `X-Forwarded-For` only from `127.0.0.1` (uvicorn's default; change it with the `FORWARDED_ALLOW_IPS` environment variable). That is what makes the session cookie `Secure` over HTTPS and makes login lockouts apply to each visitor rather than to the proxy. When the proxy is on another host or in another container, set `FORWARDED_ALLOW_IPS` to the proxy's address (for example `FORWARDED_ALLOW_IPS=172.18.0.2`); otherwise every visitor shares the proxy's lockout. Only use `*` if nothing but the proxy can reach the blog's port.
+
+With nginx instead of Caddy, raise its upload limit (1 MB by default) to at least `BLOG_MAX_ATTACHMENT_MB`, or larger attachments and images are refused:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name blog.example.com;
+    # ssl_certificate ...; ssl_certificate_key ...;
+    client_max_body_size 30m;
+
+    location / {
+        proxy_pass http://127.0.0.1:9901;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
+The blog must be served from the root of its domain (`https://blog.example.com/`), not a sub-path such as `https://example.com/blog/`: its pages link to `/static/`, `/media/`, and `/files/` at the root.
 
 If the blog is exposed to the internet, use a long password and keep `BLOG_PUBLIC=false` unless you want strangers reading it. It is built for one person's blog, not for heavy traffic.
 
@@ -235,6 +258,63 @@ sudo systemctl enable --now blog
 
 Settings come from `blog_mcp/blog/.env` (read from the folder the blog starts in) or the unit's `Environment=` lines.
 
+A service has no terminal, so it cannot ask for a first password. Run `python blog_mcp/blog/blog.py set-password` once as the service's user (with the same `BLOG_DIR`) before enabling the unit, or set `BLOG_PASSWORD_HASH`. Without either, the blog exits with a message saying so.
+
+---
+
+## Running in Docker
+
+`blog_mcp/blog/Dockerfile` builds an image that runs the blog as an unprivileged user, keeps all data in `/data`, listens on port 9901, and reports health from `/healthz`.
+
+```bash
+cd blog_mcp/blog
+docker build -t blog .
+docker volume create blog-data
+
+# once: choose the login password (stored as a hash on the volume)
+docker run -it --rm -v blog-data:/data blog set-password
+
+# start it, reachable only from this machine; put an HTTPS proxy in front for anything else
+docker run -d --name blog --restart unless-stopped -p 127.0.0.1:9901:9901 -v blog-data:/data \
+  -e BLOG_TITLE="My Blog" \
+  -e BLOG_PUBLIC_URL=https://blog.example.com \
+  -e BLOG_ALLOWED_HOSTS=blog.example.com,127.0.0.1,localhost \
+  blog
+
+# the API token, for the MCP server
+docker run --rm -v blog-data:/data blog api-token
+```
+
+Any setting from this page can be passed with `-e` (or `--env-file`). In the container `BLOG_HOST` is `0.0.0.0` so Docker can forward the port; the startup warning about listening without TLS is expected, and is why the example publishes the port on `127.0.0.1` only. If the proxy runs in another container on a Docker network instead, set `FORWARDED_ALLOW_IPS` to its address (see [Behind a Reverse Proxy](#behind-a-reverse-proxy)) and do not publish the port at all.
+
+`docker run -it ... blog` with no password set asks for one, like a first start from a terminal. To back up while it runs:
+
+```bash
+docker exec blog python -c "import sqlite3; sqlite3.connect('/data/blog.db').backup(sqlite3.connect('/data/backup.db'))"
+docker cp blog:/data/backup.db ./blog-backup.db
+docker cp blog:/data/media ./blog-media-backup
+docker cp blog:/data/attachments ./blog-attachments-backup
+docker exec blog rm /data/backup.db
+```
+
+(`media` and `attachments` exist once something has been uploaded.)
+
+---
+
+## Deployment Checklist
+
+Before putting the blog on a network other than your own computer:
+
+1. **HTTPS.** Either a reverse proxy with a real certificate, or `BLOG_TLS_CERT`/`BLOG_TLS_KEY`. Never send the login or the API token over plain HTTP.
+2. **A password**, set with `set-password` (or `BLOG_PASSWORD_HASH`) before starting it as a service or container.
+3. **`BLOG_ALLOWED_HOSTS`** lists the public hostname, plus `127.0.0.1` if local tools use it.
+4. **`BLOG_PUBLIC_URL`** set to the `https://` address, so links the API returns point there.
+5. **`FORWARDED_ALLOW_IPS`** set to the proxy's address if the proxy is not on `127.0.0.1`.
+6. **Upload limits** in the proxy at least as large as `BLOG_MAX_ATTACHMENT_MB`.
+7. **`BLOG_PUBLIC`** left `false` unless strangers should read published posts.
+8. **Backups** of `BLOG_DIR` (see below).
+9. **The MCP server** given `BLOG_URL` and `BLOG_API_TOKEN` (see [Connecting the MCP Server](#connecting-the-mcp-server)), then checked with its `get_blog_info` tool.
+
 ---
 
 ## Backups
@@ -244,12 +324,34 @@ Everything is in `BLOG_DIR`. To back it up, copy the folder, or use SQLite's own
 ```bash
 sqlite3 ~/mcp-blog/blog.db ".backup '$HOME/blog-backup.db'"
 cp -r ~/mcp-blog/media ~/blog-media-backup
+cp -r ~/mcp-blog/attachments ~/blog-attachments-backup
 ```
 
-To restore, stop the blog and put `blog.db` and `media/` back.
+To restore, stop the blog and put `blog.db`, `media/`, and `attachments/` back.
 
 ---
 
 ## Connecting the MCP Server
 
-The [`blog_mcp`](../../README.md) server manages posts through the API. It needs the blog's address and API token, which it finds by itself when both run on the same computer with the default `BLOG_DIR`. See that package's documentation for other setups.
+The [`blog_mcp`](../../README.md) server manages posts through the API. It needs the blog's address and API token, which it finds by itself when both run on the same computer with the default `BLOG_DIR`.
+
+When the blog is hosted somewhere else (a server, a container, behind a proxy):
+
+1. Where the blog runs, print its API token:
+
+    ```bash
+    python blog_mcp/blog/blog.py api-token     # or: docker run --rm -v blog-data:/data blog api-token
+    ```
+
+    The token is generated the first time it is needed and stays the same afterwards. To pick your own instead, set `BLOG_API_TOKEN` on the blog.
+
+2. Where the MCP server runs, set:
+
+    ```
+    BLOG_URL=https://blog.example.com
+    BLOG_API_TOKEN=<the token>
+    ```
+
+3. Ask the assistant to run `get_blog_info`. It reports `blog_running: true` and the blog's title when everything is connected; otherwise its message says what to fix (unreachable address, refused host name, rejected token, or a redirect from `http://` to `https://`).
+
+The API token only works for the API; it cannot log in to the website or the editor. See that package's documentation for more.

@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import requests
 from fastmcp.exceptions import ToolError
@@ -90,6 +90,12 @@ class BlogClient:
             if response.status_code == 413:  # refused by the size limit before the blog could answer in JSON
                 raise BlogError(
                     "The blog refused that upload as too large. Its limit is set by BLOG_MAX_ATTACHMENT_MB on the blog."
+                ) from None
+            if response.status_code == 400 and response.text.strip() == "Invalid host header":
+                host = urlsplit(self.base_url).hostname or self.base_url
+                raise BlogError(
+                    f"The blog refused the host name '{host}'. Add it to BLOG_ALLOWED_HOSTS in the blog's settings "
+                    "and restart the blog, or set BLOG_URL to an address the blog already accepts."
                 ) from None
             raise BlogError(f"Unexpected response from {self.base_url} (HTTP {response.status_code}). Is BLOG_URL the blog?") from None
         if response.status_code == 401:

@@ -1,3 +1,4 @@
+import os
 import sys
 from urllib.parse import urlsplit
 
@@ -311,6 +312,6 @@ def get_blog_info() -> dict:
 
 if __name__ == "__main__":
     if sys.stdin.isatty():
-        mcp.run(transport="http", host="127.0.0.1", port=9900, path="/mcp")
+        mcp.run(transport="http", host=os.getenv("BLOG_MCP_HOST", "127.0.0.1"), port=int(os.getenv("BLOG_MCP_PORT", "9900")), path="/mcp")
     else:
         mcp.run()

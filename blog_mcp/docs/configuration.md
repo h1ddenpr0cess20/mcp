@@ -83,6 +83,8 @@ The blog does not need this server and this server does not host the blog, so yo
 | `BLOG_DIR`        | `~/mcp-blog`            | Where to look for the token file |
 | `BLOG_TIMEOUT`    | `30`                    | Seconds to wait for an answer |
 | `BLOG_VERIFY_TLS` | `true`                  | Verify HTTPS certificates |
+| `BLOG_MCP_HOST`   | `127.0.0.1`             | Where this server listens (HTTP transport) |
+| `BLOG_MCP_PORT`   | `9900`                  | Port for the HTTP transport |
 
 ### Same computer
 
@@ -95,9 +97,19 @@ BLOG_URL=https://blog.example.com
 BLOG_API_TOKEN=<the token from the blog's api_token file>
 ```
 
-Use `https://` so the token is encrypted in transit; the server warns if you use plain `http://` to a non-local address. For a blog with a self-signed certificate, set `BLOG_VERIFY_TLS=false` (this skips certificate checking, so use it only on a network you trust).
+Get the token where the blog runs with `python blog_mcp/blog/blog.py api-token` (for the Docker image, `docker run --rm -v blog-data:/data blog api-token`). Use `https://` so the token is encrypted in transit; the server warns if you use plain `http://` to a non-local address. For a blog with a self-signed certificate, set `BLOG_VERIFY_TLS=false` (this skips certificate checking, so use it only on a network you trust).
 
 The blog's API token is separate from its login password, and it only works for the API.
+
+Call the `get_blog_info` tool to check the connection. Common answers:
+
+| Message | Fix |
+|---------|-----|
+| Cannot reach the blog at ... | Wrong `BLOG_URL`, or the blog is not running |
+| The blog refused the host name ... | Add that name to the blog's `BLOG_ALLOWED_HOSTS` and restart it |
+| The blog rejected the API token | `BLOG_API_TOKEN` does not match the blog's `api-token` |
+| ... redirected the request | Use the final address, usually `https://` |
+| TLS verification failed | Fix the certificate, or `BLOG_VERIFY_TLS=false` for a self-signed one |
 
 ---
 
@@ -108,10 +120,10 @@ The active transport is set in the `__main__` block of `server.py`.
 ### HTTP (default in a terminal)
 
 ```python
-mcp.run(transport="http", host="127.0.0.1", port=9900, path="/mcp")
+mcp.run(transport="http", host=os.getenv("BLOG_MCP_HOST", "127.0.0.1"), port=int(os.getenv("BLOG_MCP_PORT", "9900")), path="/mcp")
 ```
 
-Server listens at `http://127.0.0.1:9900/mcp`.
+Server listens at `http://127.0.0.1:9900/mcp` unless `BLOG_MCP_HOST`/`BLOG_MCP_PORT` say otherwise.
 
 ### stdio (default when launched by an MCP client)
 
@@ -182,10 +194,10 @@ Any MCP-compliant client can connect via HTTP:
 http://127.0.0.1:9900/mcp
 ```
 
-To use a different port, edit `server.py`:
+To use a different port, set `BLOG_MCP_PORT` (and `BLOG_MCP_HOST` for the address):
 
-```python
-mcp.run(transport="http", host="127.0.0.1", port=9902, path="/mcp")
+```bash
+BLOG_MCP_PORT=9902 python blog_mcp/server.py
 ```
 
 To let `subagent_mcp` agents manage the blog, register it there:

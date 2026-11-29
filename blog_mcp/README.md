@@ -53,8 +53,18 @@ Copy `.env.example` to `.env` and edit as needed. The blog reads `blog_mcp/blog/
 | `BLOG_DIR` | `~/mcp-blog` | Only used to find the token file when the blog is on this computer |
 | `BLOG_TIMEOUT` | `30` | Seconds to wait for the blog |
 | `BLOG_VERIFY_TLS` | `true` | Set `false` to accept a self-signed HTTPS certificate |
+| `BLOG_MCP_HOST` | `127.0.0.1` | Where this server listens with the HTTP transport |
+| `BLOG_MCP_PORT` | `9900` | Port for the HTTP transport |
 
-To manage a blog on another machine, set `BLOG_URL` to its `https://` address and `BLOG_API_TOKEN` to its token. The server warns on startup if you point it at plain `http://` on another machine, because the token would cross the network in clear text.
+### A blog hosted somewhere else
+
+The blog can run on a server, in Docker, or behind a reverse proxy (see the blog's [hosting guide](blog/docs/configuration.md#deployment-checklist)). To manage it from here:
+
+1. Where the blog runs, print its API token: `python blog_mcp/blog/blog.py api-token` (or `docker run --rm -v blog-data:/data blog api-token`).
+2. Here, set `BLOG_URL=https://blog.example.com` and `BLOG_API_TOKEN=<that token>`.
+3. Call `get_blog_info`: it says `blog_running: true` when connected, or what to fix.
+
+The server warns on startup if you point it at plain `http://` on another machine, because the token would cross the network in clear text. If the blog answers that it refused the host name, add that name to the blog's `BLOG_ALLOWED_HOSTS`.
 
 ## How It Behaves
 
@@ -74,5 +84,5 @@ To manage a blog on another machine, set `BLOG_URL` to its `https://` address an
 - Posts are identified by slug. `create_post` returns it, and `list_posts` shows it for every post.
 - Every post the tools return includes a `url`. It opens on the blog, behind its login unless the blog is public.
 - Tags are lowercased and joined with hyphens (`"Machine Learning"` becomes `machine-learning`).
-- See `server.py` for transport options (HTTP, SSE, stdio).
+- With a terminal the server uses HTTP at `BLOG_MCP_HOST:BLOG_MCP_PORT/mcp`; launched by an MCP client it uses stdio. See `server.py`.
 - More detail: [`docs/configuration.md`](docs/configuration.md), [`docs/tools.md`](docs/tools.md), [`docs/examples.md`](docs/examples.md).
