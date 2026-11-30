@@ -266,6 +266,8 @@ Same structure as `web_search`. News results typically include a populated `publ
 
 Fetches the content of a URL and extracts readable text. All fetching happens inside the VM: uses curl_cffi with Chrome TLS impersonation first, then falls back to a headless Chromium browser (Playwright) for JS-rendered pages. Content is extracted with trafilatura, with markdownify as a fallback.
 
+**Bot protection:** the headless browser hides common automation tells (`navigator.webdriver`, headless user agent) and waits a few seconds for interstitial challenges to clear. If a site still serves a challenge or block page (HTTP 403/429, "Just a moment...", CAPTCHA), the tool returns a clear "Blocked by bot protection" error instead of the challenge page. Use `FETCH_PROXIES` to rotate exit IPs. Strong protections (Cloudflare Turnstile, DataDome, etc.) can still block it.
+
 **Parameters**
 
 | Parameter     | Type    | Required | Default      | Description |

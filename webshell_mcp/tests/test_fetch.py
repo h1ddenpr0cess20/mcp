@@ -269,3 +269,12 @@ class TestScriptContents:
         md = ns["_extract"](html, "https://e.com", "markdown", True)
         assert "word word" in text["content"]
         assert "# Head" in md["content"]
+
+    def test_script_block_detection(self):
+        from webshell_client.fetch import _FETCH_SCRIPT
+        ns = {}
+        exec(compile(_FETCH_SCRIPT, "fetch.py", "exec"), ns)
+        challenge = "<html><title>Just a moment...</title></html>"
+        assert ns["is_blocked"](403, "x" * 5000, 5000)
+        assert ns["is_blocked"](200, challenge, 10)
+        assert not ns["is_blocked"](200, "access denied in long article", 5000)
