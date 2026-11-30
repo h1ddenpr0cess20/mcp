@@ -10,6 +10,7 @@ dependencies = [
     "playwright>=1.40",
     "trafilatura>=2.0",
     "markdownify>=0.14",
+    "beautifulsoup4>=4.12",
 ]
 
 [tool.pytest.ini_options]

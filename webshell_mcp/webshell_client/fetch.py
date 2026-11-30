@@ -19,29 +19,23 @@ def _pick_proxy(proxies):
 
 def _extract(html, url, output_format, include_links):
     import trafilatura
+    from bs4 import BeautifulSoup
     from markdownify import markdownify
-    title = ""
-    content = ""
+    meta = trafilatura.extract_metadata(html, default_url=url)
+    title = (meta.title if meta and meta.title else "") or ""
     if output_format == "html":
-        content = html
-        doc = trafilatura.bare_extraction(html, url=url)
-        if doc:
-            title = doc.title or ""
-    elif output_format == "text":
-        doc = trafilatura.bare_extraction(
-            html, url=url, include_links=include_links, output_format="txt"
-        )
-        if doc:
-            title = doc.title or ""
-            content = doc.text or ""
-    else:
-        doc = trafilatura.bare_extraction(html, url=url, include_links=include_links)
-        if doc and doc.text:
-            title = doc.title or ""
-            content = doc.text
+        return {"url": url, "title": title, "content": html}
+    content = trafilatura.extract(
+        html,
+        url=url,
+        output_format="txt" if output_format == "text" else "markdown",
+        include_links=include_links,
+        include_formatting=output_format != "text",
+    ) or ""
+    if not content:
+        if output_format == "text":
+            content = BeautifulSoup(html, "html.parser").get_text("\n", strip=True)
         else:
-            if doc:
-                title = doc.title or ""
             content = markdownify(html, strip=["img", "script", "style"])
     return {"url": url, "title": title, "content": content}
 
@@ -66,6 +60,28 @@ def main():
     html = resp.text
 
     result = _extract(html, url, output_format, include_links)
+
+    # Fall back to a headless browser when the page looks JS-rendered.
+    if len(result["content"]) < 512:
+        try:
+            from playwright.sync_api import sync_playwright
+            launch_kwargs = {"headless": True}
+            if proxy:
+                launch_kwargs["proxy"] = {"server": proxy}
+            with sync_playwright() as p:
+                browser = p.chromium.launch(**launch_kwargs)
+                try:
+                    page = browser.new_page()
+                    page.goto(url, wait_until="networkidle", timeout=int(timeout * 1000))
+                    js_html = page.content()
+                finally:
+                    browser.close()
+            js_result = _extract(js_html, url, output_format, include_links)
+            if len(js_result["content"]) > len(result["content"]):
+                result = js_result
+        except Exception:
+            pass
+
     print(json.dumps(result))
 
 if __name__ == "__main__":
@@ -85,29 +101,23 @@ def _pick_proxy(proxies):
 
 def _extract(html, url, output_format, include_links):
     import trafilatura
+    from bs4 import BeautifulSoup
     from markdownify import markdownify
-    title = ""
-    content = ""
+    meta = trafilatura.extract_metadata(html, default_url=url)
+    title = (meta.title if meta and meta.title else "") or ""
     if output_format == "html":
-        content = html
-        doc = trafilatura.bare_extraction(html, url=url)
-        if doc:
-            title = doc.title or ""
-    elif output_format == "text":
-        doc = trafilatura.bare_extraction(
-            html, url=url, include_links=include_links, output_format="txt"
-        )
-        if doc:
-            title = doc.title or ""
-            content = doc.text or ""
-    else:
-        doc = trafilatura.bare_extraction(html, url=url, include_links=include_links)
-        if doc and doc.text:
-            title = doc.title or ""
-            content = doc.text
+        return {"url": url, "title": title, "content": html}
+    content = trafilatura.extract(
+        html,
+        url=url,
+        output_format="txt" if output_format == "text" else "markdown",
+        include_links=include_links,
+        include_formatting=output_format != "text",
+    ) or ""
+    if not content:
+        if output_format == "text":
+            content = BeautifulSoup(html, "html.parser").get_text("\n", strip=True)
         else:
-            if doc:
-                title = doc.title or ""
             content = markdownify(html, strip=["img", "script", "style"])
     return {"url": url, "title": title, "content": content}
 

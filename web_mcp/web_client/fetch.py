@@ -6,6 +6,7 @@ import random
 from typing import Dict, List, Optional
 
 import trafilatura
+from bs4 import BeautifulSoup
 from curl_cffi import requests
 from markdownify import markdownify
 from playwright.sync_api import sync_playwright
@@ -25,28 +26,24 @@ class FetchClient:
         return random.choice(self.proxies) if self.proxies else None
 
     def _extract(self, html: str, url: str, output_format: str, include_links: bool) -> Dict[str, str]:
-        title = ""
-        content = ""
+        meta = trafilatura.extract_metadata(html, default_url=url)
+        title = (meta.title if meta and meta.title else "") or ""
         if output_format == "html":
-            content = html
-            doc = trafilatura.bare_extraction(html, url=url)
-            if doc:
-                title = doc.title or ""
-        elif output_format == "text":
-            doc = trafilatura.bare_extraction(
-                html, url=url, include_links=include_links, output_format="txt"
-            )
-            if doc:
-                title = doc.title or ""
-                content = doc.text or ""
-        else:
-            doc = trafilatura.bare_extraction(html, url=url, include_links=include_links)
-            if doc and doc.text:
-                title = doc.title or ""
-                content = doc.text
+            return {"url": url, "title": title, "content": html}
+
+        # trafilatura 2.x only honors output_format via extract(); bare_extraction
+        # returns empty text for "txt"/"markdown".
+        content = trafilatura.extract(
+            html,
+            url=url,
+            output_format="txt" if output_format == "text" else "markdown",
+            include_links=include_links,
+            include_formatting=output_format != "text",
+        ) or ""
+        if not content:
+            if output_format == "text":
+                content = BeautifulSoup(html, "html.parser").get_text("\n", strip=True)
             else:
-                if doc:
-                    title = doc.title or ""
                 content = markdownify(html, strip=["img", "script", "style"])
         return {"url": url, "title": title, "content": content}
 

@@ -248,3 +248,24 @@ class TestScrape:
         assert client._scrape_deployed is False
         client.scrape("https://example.com")
         assert client._scrape_deployed is True
+
+
+class TestScriptContents:
+    """The deployed scripts are plain strings, so compile and exercise them."""
+
+    def test_fetch_script_compiles_and_has_js_fallback(self):
+        from webshell_client.fetch import _FETCH_SCRIPT, _SCRAPE_SCRIPT
+        compile(_FETCH_SCRIPT, "fetch.py", "exec")
+        compile(_SCRAPE_SCRIPT, "scrape.py", "exec")
+        assert "sync_playwright" in _FETCH_SCRIPT
+
+    def test_script_extract_text_and_markdown(self):
+        from webshell_client.fetch import _FETCH_SCRIPT
+        ns = {}
+        exec(compile(_FETCH_SCRIPT, "fetch.py", "exec"), ns)
+        html = ("<html><head><title>T</title></head><body><article><h1>Head</h1><p>"
+                + "word " * 200 + "</p></article></body></html>")
+        text = ns["_extract"](html, "https://e.com", "text", True)
+        md = ns["_extract"](html, "https://e.com", "markdown", True)
+        assert "word word" in text["content"]
+        assert "# Head" in md["content"]

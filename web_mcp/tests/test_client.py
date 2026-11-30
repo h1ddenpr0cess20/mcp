@@ -350,3 +350,27 @@ class TestFetchClient:
 
             launch_kwargs = mock_pw.chromium.launch.call_args[1]
             assert launch_kwargs["proxy"] == {"server": "socks5://proxy:1080"}
+
+
+class TestFetchExtraction:
+    """Extraction must produce real content for every output format."""
+
+    _HTML = (
+        "<html><head><title>Page</title></head><body><nav>menu</nav><article>"
+        "<h1>Heading</h1><p>" + "word " * 200 + "</p>"
+        "<a href='https://x.example/'>a link</a></article></body></html>"
+    )
+
+    def test_text_format_has_content(self):
+        result = FetchClient()._extract(self._HTML, "https://e.com", "text", True)
+        assert "word word" in result["content"]
+        assert result["title"]
+
+    def test_markdown_format_has_markdown(self):
+        result = FetchClient()._extract(self._HTML, "https://e.com", "markdown", True)
+        assert "# Heading" in result["content"]
+        assert "word word" in result["content"]
+
+    def test_markdownify_fallback_when_extraction_empty(self):
+        result = FetchClient()._extract("<p>tiny</p>", "https://e.com", "markdown", True)
+        assert "tiny" in result["content"]
