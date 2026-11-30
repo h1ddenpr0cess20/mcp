@@ -350,3 +350,81 @@ class TestFetchClient:
 
             launch_kwargs = mock_pw.chromium.launch.call_args[1]
             assert launch_kwargs["proxy"] == {"server": "socks5://proxy:1080"}
+
+
+class TestFetchExtraction:
+    """Extraction must produce real content for every output format."""
+
+    _HTML = (
+        "<html><head><title>Page</title></head><body><nav>menu</nav><article>"
+        "<h1>Heading</h1><p>" + "word " * 200 + "</p>"
+        "<a href='https://x.example/'>a link</a></article></body></html>"
+    )
+
+    def test_text_format_has_content(self):
+        result = FetchClient()._extract(self._HTML, "https://e.com", "text", True)
+        assert "word word" in result["content"]
+        assert result["title"]
+
+    def test_markdown_format_has_markdown(self):
+        result = FetchClient()._extract(self._HTML, "https://e.com", "markdown", True)
+        assert "# Heading" in result["content"]
+        assert "word word" in result["content"]
+
+    def test_markdownify_fallback_when_extraction_empty(self):
+        result = FetchClient()._extract("<p>tiny</p>", "https://e.com", "markdown", True)
+        assert "tiny" in result["content"]
+
+
+class TestBotBlocking:
+
+    def _resp(self, status, html):
+        r = MagicMock()
+        r.status_code = status
+        r.text = html
+        r.raise_for_status.return_value = None
+        return r
+
+    _CHALLENGE = "<html><head><title>Just a moment...</title></head><body>Verify you are human</body></html>"
+
+    def test_is_blocked_on_403_and_429(self):
+        from web_client.fetch import is_blocked
+        assert is_blocked(403, "<html>" + "x" * 5000, 5000)
+        assert is_blocked(429, "", 0)
+
+    def test_is_blocked_on_short_challenge_page(self):
+        from web_client.fetch import is_blocked
+        assert is_blocked(200, self._CHALLENGE, 20)
+
+    def test_long_real_page_mentioning_marker_not_blocked(self):
+        from web_client.fetch import is_blocked
+        assert not is_blocked(200, "<html>access denied appears in an article</html>", 5000)
+
+    def test_fetch_raises_blocked_error_when_browser_also_blocked(self):
+        from web_client.fetch import BlockedError
+        with patch("web_client.fetch.requests.get") as mock_get, \
+             patch.object(FetchClient, "_fetch_with_playwright", return_value=self._CHALLENGE):
+            mock_get.return_value = self._resp(403, self._CHALLENGE)
+            with pytest.raises(BlockedError):
+                FetchClient().fetch("https://example.com")
+
+    def test_fetch_recovers_via_browser_after_block(self, sample_html):
+        with patch("web_client.fetch.requests.get") as mock_get, \
+             patch.object(FetchClient, "_fetch_with_playwright", return_value=sample_html):
+            mock_get.return_value = self._resp(403, self._CHALLENGE)
+            result = FetchClient().fetch("https://example.com")
+            assert result["content"]
+
+    def test_fetch_blocked_when_browser_unavailable(self):
+        from web_client.fetch import BlockedError
+        with patch("web_client.fetch.requests.get") as mock_get, \
+             patch.object(FetchClient, "_fetch_with_playwright", side_effect=RuntimeError("no browser")):
+            mock_get.return_value = self._resp(429, "")
+            with pytest.raises(BlockedError):
+                FetchClient().fetch("https://example.com")
+
+    def test_scrape_raises_blocked_error(self):
+        from web_client.fetch import BlockedError
+        with patch.object(FetchClient, "_fetch_with_playwright", return_value=self._CHALLENGE):
+            with pytest.raises(BlockedError):
+                FetchClient().scrape("https://example.com")

@@ -81,6 +81,8 @@ Same structure as `web_search`. News results typically include a populated `publ
 
 Fetches the content of a URL and extracts readable text. Uses trafilatura for main-content extraction (strips navigation, ads, footers) with markdownify as a fallback for pages where extraction fails.
 
+**Bot protection:** the headless browser hides common automation tells (`navigator.webdriver`, headless user agent) and waits a few seconds for interstitial challenges to clear. If a site still serves a challenge or block page (HTTP 403/429, "Just a moment...", CAPTCHA), the tool returns a clear "Blocked by bot protection" error instead of the challenge page. Use `FETCH_PROXIES` to rotate exit IPs. Strong protections (Cloudflare Turnstile, DataDome, etc.) can still block it.
+
 **Parameters**
 
 | Parameter     | Type    | Required | Default      | Description |
