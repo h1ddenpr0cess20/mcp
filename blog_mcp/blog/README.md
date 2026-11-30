@@ -89,7 +89,7 @@ Everything the editor does is also available as a JSON API under `/api/v1`, prot
 
 What it does not do:
 
-- It is a single-user blog. There are no accounts, comments, or feeds.
+- It is a single-user blog. There are no accounts or comments. Public blogs publish Atom and JSON feeds, a sitemap, and `llms.txt` for readers and agents.
 - There is no "forgot password" page. Run `python blog_mcp/blog/blog.py set-password` and restart; that also signs every session out.
 - The database is not encrypted at rest. Use disk encryption if that matters to you.
 - Login lockouts are kept in memory per client address, so they reset when the blog restarts.
