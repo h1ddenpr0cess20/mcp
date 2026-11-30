@@ -1,0 +1,37 @@
+# Public blog on your own machine, exposed through a Cloudflare Tunnel (no open ports).
+# Setup steps: see README.md in this folder.
+#   cp .env.example .env   # fill it in
+#   docker compose up -d --build
+services:
+  blog:
+    build: ..
+    restart: unless-stopped
+    environment:
+      BLOG_TITLE: ${BLOG_TITLE:-My Blog}
+      BLOG_DESCRIPTION: ${BLOG_DESCRIPTION:-}
+      BLOG_USERNAME: ${BLOG_USERNAME:-owner}
+      BLOG_PASSWORD_HASH: ${BLOG_PASSWORD_HASH:?see deploy/README.md to generate a hash}
+      BLOG_API_TOKEN: ${BLOG_API_TOKEN:-}
+      BLOG_PUBLIC: "true"
+      BLOG_PUBLIC_URL: ${BLOG_PUBLIC_URL:?set to https://your-hostname}
+      BLOG_ALLOWED_HOSTS: ${BLOG_ALLOWED_HOSTS:?set to your-hostname}
+      # Only cloudflared (same private network) and local processes can reach the blog, so trust its
+      # X-Forwarded-* headers; this keeps login lockouts per visitor and the session cookie Secure.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - blog-data:/data
+    ports:
+      # Reachable from this machine only, so local MCP servers can use http://127.0.0.1:9901
+      - "127.0.0.1:9901:9901"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?create a tunnel in Cloudflare and paste its token}
+    depends_on:
+      - blog
+
+volumes:
+  blog-data:
