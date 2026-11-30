@@ -15,11 +15,12 @@ services:
       BLOG_PUBLIC: "true"
       BLOG_PUBLIC_URL: ${BLOG_PUBLIC_URL:?set to https://your-hostname}
       BLOG_ALLOWED_HOSTS: ${BLOG_ALLOWED_HOSTS:?set to your-hostname}
-      # Only cloudflared (same private network) and local processes can reach the blog, so trust its
-      # X-Forwarded-* headers; this keeps login lockouts per visitor and the session cookie Secure.
-      FORWARDED_ALLOW_IPS: "*"
+      # Trust X-Forwarded-* only from the tunnel container (fixed address below). Never use "*": uvicorn would
+      # then believe the first X-Forwarded-For entry, which a visitor can set, and could dodge the login lockout.
+      FORWARDED_ALLOW_IPS: "172.28.0.3"
     volumes:
       - blog-data:/data
+    networks: [internal]
     ports:
       # Reachable from this machine only, so local MCP servers can use http://127.0.0.1:9901
       - "127.0.0.1:9901:9901"
@@ -32,6 +33,15 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?create a tunnel in Cloudflare and paste its token}
     depends_on:
       - blog
+    networks:
+      internal:
+        ipv4_address: 172.28.0.3
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
 
 volumes:
   blog-data:
