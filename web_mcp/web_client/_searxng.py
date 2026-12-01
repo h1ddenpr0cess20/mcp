@@ -15,6 +15,8 @@ _DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEARXNG_DIR = os.path.join(_DIR, "searxng", "searxng-src")
 SETTINGS_PATH = os.path.join(_DIR, "searxng", "settings.yml")
 DEFAULT_PORT = 8888
+# Seconds allowed for each git clone / pip install step during first-run setup.
+INSTALL_TIMEOUT = int(os.getenv("SEARXNG_INSTALL_TIMEOUT", "1800"))
 DEFAULT_HOST = "127.0.0.1"
 
 _process: subprocess.Popen | None = None
@@ -37,6 +39,7 @@ def _install():
             ["git", "clone", "--depth", "1", "https://github.com/searxng/searxng.git", SEARXNG_DIR],
             stdout=sys.stdout,
             stderr=sys.stderr,
+            timeout=INSTALL_TIMEOUT,
         )
 
     # SearXNG's setup.py imports searx which imports msgspec at build time.
@@ -48,6 +51,7 @@ def _install():
         [sys.executable, "-m", "pip", "install", "-q", "setuptools", "wheel", "-r", req_file],
         stdout=sys.stdout,
         stderr=sys.stderr,
+        timeout=INSTALL_TIMEOUT,
     )
 
     print("[web-mcp] Installing SearXNG...", flush=True)
@@ -55,6 +59,7 @@ def _install():
         [sys.executable, "-m", "pip", "install", "-q", "--no-build-isolation", "--no-deps", SEARXNG_DIR],
         stdout=sys.stdout,
         stderr=sys.stderr,
+        timeout=INSTALL_TIMEOUT,
     )
     print("[web-mcp] SearXNG installed.", flush=True)
 

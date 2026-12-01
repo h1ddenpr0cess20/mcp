@@ -153,7 +153,7 @@ class TestPushPull:
             ["adb", "push", "/local/file.txt", "/sdcard/file.txt"],
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=300,
         )
         assert result["exit_code"] == 0
 
@@ -170,6 +170,18 @@ class TestPushPull:
             ["adb", "pull", "/sdcard/photo.jpg", "/local/photo.jpg"],
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=300,
         )
         assert result["exit_code"] == 0
+
+
+class TestTimeout:
+    def test_adb_timeout_returns_error_instead_of_raising(self, mocker, monkeypatch):
+        import subprocess
+
+        mocker.patch(
+            "subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="adb", timeout=10)
+        )
+        result = _make_client(monkeypatch).shell("echo hi")
+        assert result["exit_code"] == 124
+        assert "timed out" in result["stderr"]

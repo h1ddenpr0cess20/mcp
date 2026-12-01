@@ -92,7 +92,7 @@ class SubagentClient:
 
     def list_models(self):
         """List available models on the local endpoint."""
-        with httpx.Client(timeout=10) as client:
+        with httpx.Client(timeout=httpx.Timeout(10, connect=5)) as client:
             resp = client.get(
                 f"{self.base_url}/models",
                 headers=self._headers(),
@@ -121,7 +121,7 @@ class SubagentClient:
         if tools:
             body["tools"] = tools
 
-        with httpx.Client(timeout=self.timeout) as http:
+        with httpx.Client(timeout=httpx.Timeout(self.timeout, connect=10)) as http:
             for _ in range(max_turns):
                 resp = http.post(
                     f"{self.base_url}/responses",

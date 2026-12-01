@@ -10,6 +10,7 @@ class ADBClient:
         self.port = int(port or os.getenv("ADB_PORT", 5555))
         self.serial = serial or os.getenv("ADB_SERIAL")
         self.timeout = int(os.getenv("ADB_TIMEOUT", 30))
+        self.transfer_timeout = int(os.getenv("ADB_TRANSFER_TIMEOUT", 300))
 
     def _adb(self, *args, timeout=None) -> dict:
         """Run an adb command and return stdout, stderr, exit_code."""
@@ -17,9 +18,12 @@ class ADBClient:
         if self.serial:
             cmd += ["-s", self.serial]
         cmd += list(args)
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout or self.timeout
-        )
+        try:
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=timeout or self.timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return {"stdout": "", "stderr": "adb command timed out", "exit_code": 124}
         return {
             "stdout": result.stdout.strip(),
             "stderr": result.stderr.strip(),
@@ -53,8 +57,8 @@ class ADBClient:
 
     def push(self, local_path: str, remote_path: str) -> dict:
         """Push a file from host to device."""
-        return self._adb("push", local_path, remote_path)
+        return self._adb("push", local_path, remote_path, timeout=self.transfer_timeout)
 
     def pull(self, remote_path: str, local_path: str) -> dict:
         """Pull a file from device to host."""
-        return self._adb("pull", remote_path, local_path)
+        return self._adb("pull", remote_path, local_path, timeout=self.transfer_timeout)

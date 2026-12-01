@@ -10,6 +10,7 @@ class ADBClient:
         self.port = int(port or os.getenv("FIRETV_PORT") or os.getenv("ADB_PORT", 5555))
         self.serial = serial or os.getenv("ADB_SERIAL")
         self.timeout = int(os.getenv("ADB_TIMEOUT", 10))
+        self.transfer_timeout = int(os.getenv("ADB_TRANSFER_TIMEOUT", 300))
 
     def _adb(self, *args, timeout=None) -> dict:
         """Run an adb command and return stdout, stderr, exit_code."""
@@ -142,8 +143,8 @@ class ADBClient:
 
     def push(self, local_path: str, remote_path: str) -> dict:
         """Push a file from host to device."""
-        return self._adb("push", local_path, remote_path)
+        return self._adb("push", local_path, remote_path, timeout=self.transfer_timeout)
 
     def pull(self, remote_path: str, local_path: str) -> dict:
         """Pull a file from device to host."""
-        return self._adb("pull", remote_path, local_path)
+        return self._adb("pull", remote_path, local_path, timeout=self.transfer_timeout)

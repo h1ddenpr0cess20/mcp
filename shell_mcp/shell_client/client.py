@@ -41,6 +41,8 @@ class ShellClient:
             port=self.port,
             username=self.user,
             timeout=self.timeout,
+            banner_timeout=self.timeout,
+            auth_timeout=self.timeout,
         )
         if self.key_path:
             kwargs["key_filename"] = os.path.expanduser(self.key_path)

@@ -50,6 +50,7 @@ class FileServer:
             ],
             capture_output=True,
             check=True,
+            timeout=30,
         )
         return str(cert_path), str(key_path)
 
