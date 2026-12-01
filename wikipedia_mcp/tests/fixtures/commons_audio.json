@@ -1,0 +1,71 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 2,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 89524203,
+    "ns": 6,
+    "title": "File:Birdsong Bourne Woods 2020-04-27 0722.mp3",
+    "index": 2,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 940416,
+      "width": 0,
+      "height": 0,
+      "duration": 30.64802771539404,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Birdsong_Bourne_Woods_2020-04-27_0722.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Birdsong_Bourne_Woods_2020-04-27_0722.mp3",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/89524203",
+      "extmetadata": {
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Robert_EA_Harvey&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Robert EA Harvey (page does not exist)\">Robert EA Harvey</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       }
+      },
+      "mime": "audio/mpeg"
+     }
+    ]
+   },
+   {
+    "pageid": 147530242,
+    "ns": 6,
+    "title": "File:En-us-birdsong.oga",
+    "index": 1,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 33459,
+      "width": 0,
+      "height": 0,
+      "duration": 0.9868480725623583,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/En-us-birdsong.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:En-us-birdsong.oga",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/147530242",
+      "extmetadata": {
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Paul2520\" title=\"User:Paul2520\">Paul2520</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       }
+      },
+      "mime": "application/ogg"
+     }
+    ]
+   }
+  ]
+ }
+}

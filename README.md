@@ -23,6 +23,13 @@ FastMCP server for scraping and structuring content from Grokipedia pages.
 - Web scraping using BeautifulSoup
 - Clean separation between scraping logic and MCP server
 
+### Wikipedia MCP (`wikipedia_mcp/`)
+FastMCP server for Wikipedia in any language edition and Wikimedia Commons, using the official MediaWiki API. Companion to the Grokipedia MCP. No API key required.
+- Search, article summaries (with main image), and full articles split into sections, with an outline and per-section fetching
+- Every language edition, plus the same article across languages
+- Wikimedia Commons search for images, SVG drawings, audio, and video, with license, author, and attribution details
+- Retries on Wikimedia rate limits using `Retry-After`
+
 ### Yahoo Finance MCP (`yfinance_mcp/`)
 FastMCP server exposing Yahoo Finance data as MCP tools. No API key required.
 - Real-time quotes, market summary, market status

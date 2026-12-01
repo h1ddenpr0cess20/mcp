@@ -55,6 +55,7 @@ jobs:
           - voice_mcp
           - web_mcp
           - webshell_mcp
+          - wikipedia_mcp
           - yfinance_mcp
 
     defaults:

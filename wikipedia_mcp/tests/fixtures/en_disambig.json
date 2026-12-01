@@ -1,0 +1,28 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 19007,
+    "ns": 0,
+    "title": "Mercury",
+    "extract": "Mercury most commonly refers to:\n\nMercury (planet), the closest planet to the Sun\nMercury (element), a chemical element\nMercury (mythology), a Roman deity\nMercury or The Mercury may also refer to:\n\n",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "pagelanguagehtmlcode": "en",
+    "pagelanguagedir": "ltr",
+    "touched": "2026-11-23T12:20:50Z",
+    "lastrevid": 1387325808,
+    "length": 8299,
+    "fullurl": "https://en.wikipedia.org/wiki/Mercury",
+    "editurl": "https://en.wikipedia.org/w/index.php?title=Mercury&action=edit",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Mercury",
+    "pageprops": {
+     "disambiguation": ""
+    },
+    "description": "Topics referred to by the same term",
+    "descriptionsource": "local"
+   }
+  ]
+ }
+}

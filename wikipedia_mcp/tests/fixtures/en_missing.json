@@ -1,0 +1,19 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "ns": 0,
+    "title": "Zzqxj nonexistent page 123",
+    "missing": true,
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "pagelanguagehtmlcode": "en",
+    "pagelanguagedir": "ltr",
+    "fullurl": "https://en.wikipedia.org/wiki/Zzqxj_nonexistent_page_123",
+    "editurl": "https://en.wikipedia.org/w/index.php?title=Zzqxj_nonexistent_page_123&action=edit",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Zzqxj_nonexistent_page_123"
+   }
+  ]
+ }
+}

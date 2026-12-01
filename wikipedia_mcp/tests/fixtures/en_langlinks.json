@@ -1,0 +1,66 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 23862,
+    "ns": 0,
+    "title": "Python (programming language)",
+    "langlinks": [
+     {
+      "lang": "af",
+      "url": "https://af.wikipedia.org/wiki/Python_(programmeertaal)",
+      "langname": "Afrikaans",
+      "autonym": "Afrikaans",
+      "title": "Python (programmeertaal)"
+     },
+     {
+      "lang": "gsw",
+      "url": "https://als.wikipedia.org/wiki/Python_(Programmiersprache)",
+      "langname": "Alemannic",
+      "autonym": "Alemannisch",
+      "title": "Python (Programmiersprache)"
+     },
+     {
+      "lang": "ar",
+      "url": "https://ar.wikipedia.org/wiki/%D8%A8%D8%A7%D9%8A%D8%AB%D9%88%D9%86_(%D9%84%D8%BA%D8%A9_%D8%A8%D8%B1%D9%85%D8%AC%D8%A9)",
+      "langname": "Arabic",
+      "autonym": "العربية",
+      "title": "بايثون (لغة برمجة)"
+     },
+     {
+      "lang": "de",
+      "url": "https://de.wikipedia.org/wiki/Python_(Programmiersprache)",
+      "langname": "German",
+      "autonym": "Deutsch",
+      "title": "Python (Programmiersprache)"
+     },
+     {
+      "lang": "es",
+      "url": "https://es.wikipedia.org/wiki/Python",
+      "langname": "Spanish",
+      "autonym": "español",
+      "title": "Python"
+     },
+     {
+      "lang": "ja",
+      "url": "https://ja.wikipedia.org/wiki/Python",
+      "langname": "Japanese",
+      "autonym": "日本語",
+      "title": "Python"
+     },
+     {
+      "lang": "zh",
+      "url": "https://zh.wikipedia.org/wiki/Python",
+      "langname": "Chinese",
+      "autonym": "中文",
+      "title": "Python"
+     }
+    ]
+   }
+  ]
+ },
+ "limits": {
+  "langlinks": 500
+ }
+}
