@@ -26,8 +26,8 @@ Configuration is done via environment variables. Copy `.env.example` to `.env` a
 | Variable | Default | Description |
 |---|---|---|
 | `SEARXNG_URL` | *(auto-start local)* | URL of an existing SearXNG instance |
-| `SEARXNG_TIMEOUT` | `30` | SearXNG request timeout (seconds) |
-| `FETCH_TIMEOUT` | `30` | URL fetch timeout (seconds) |
+| `SEARXNG_TIMEOUT` | `60` | SearXNG request timeout (seconds) |
+| `FETCH_TIMEOUT` | `60` | URL fetch timeout (seconds) |
 | `FETCH_PROXIES` | *(none)* | Comma-separated proxy URLs, rotated randomly per request |
 
 ### Proxy support

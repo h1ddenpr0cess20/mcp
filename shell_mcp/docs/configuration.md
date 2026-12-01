@@ -84,7 +84,7 @@ Set these in `.env` to connect to an existing SSH host.
 | `SSH_USER`       | *(required)* | SSH username |
 | `SSH_KEY_PATH`   | *(none)*  | Path to private key (recommended) |
 | `SSH_PASSWORD`   | *(none)*  | Password fallback if no key |
-| `SSH_TIMEOUT`    | `10`      | Connection timeout in seconds |
+| `SSH_TIMEOUT`    | `30`      | Connection timeout in seconds |
 | `COMMAND_TIMEOUT`| `30`      | Per-command execution timeout in seconds |
 
 Key authentication is used when `SSH_KEY_PATH` is set; otherwise password authentication is used.

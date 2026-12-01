@@ -27,7 +27,7 @@ class TestInstallApk:
             ["adb", "install", "-r", "/path/to/app.apk"],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=600,
         )
         assert result["exit_code"] == 0
 

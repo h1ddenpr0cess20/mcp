@@ -65,8 +65,11 @@ class ScreenCapture:
         remote_path = f"/sdcard/{filename}"
         local_path = os.path.join(self.screenshot_dir, filename)
 
-        rec_result = self._adb.shell(
-            f"screenrecord --time-limit {duration_s} {remote_path}"
+        # The recording itself lasts duration_s, so the adb call needs headroom
+        # beyond the default command timeout.
+        rec_result = self._adb._adb(
+            "shell", f"screenrecord --time-limit {duration_s} {remote_path}",
+            timeout=duration_s + 15,
         )
         if rec_result["exit_code"] != 0:
             return {"error": rec_result["stderr"], "exit_code": rec_result["exit_code"]}

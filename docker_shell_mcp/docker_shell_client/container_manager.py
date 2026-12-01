@@ -19,7 +19,11 @@ DOCKER_COMMAND_CANDIDATES = (["docker"], ["sudo", "-n", "docker"])
 
 # Probes and lifecycle commands are quick; a cap keeps an unreachable daemon
 # from wedging setup instead of reporting a usable error.
-DOCKER_PROBE_TIMEOUT = 30
+DOCKER_PROBE_TIMEOUT = int(os.getenv("DOCKER_PROBE_TIMEOUT", "60"))
+# Default cap for ordinary docker CLI calls (start, stop, rm, inspect, ...).
+DOCKER_COMMAND_TIMEOUT = int(os.getenv("DOCKER_COMMAND_TIMEOUT", "300"))
+# Cap for building the sandbox image (first run can be slow).
+DOCKER_BUILD_TIMEOUT = int(os.getenv("DOCKER_BUILD_TIMEOUT", "7200"))
 
 # Setup retries after a failure, backing off so a permanently broken daemon
 # does not get re-probed on every single tool call.
@@ -117,6 +121,7 @@ class ContainerManager:
         return result
 
     def _docker(self, *args: str, **kwargs) -> subprocess.CompletedProcess:
+        kwargs.setdefault("timeout", DOCKER_COMMAND_TIMEOUT)
         return self._run(*self.docker_command, *args, **kwargs)
 
     @staticmethod
@@ -221,9 +226,26 @@ class ContainerManager:
             text=True,
         )
         assert process.stdout is not None
-        for line in process.stdout:
-            self._log(f"build: {line.rstrip()}")
-        process.wait()
+        # Watchdog: killing the build closes the pipe, ending the read loop.
+        timed_out = threading.Event()
+
+        def _kill():
+            timed_out.set()
+            process.kill()
+
+        watchdog = threading.Timer(DOCKER_BUILD_TIMEOUT, _kill)
+        watchdog.daemon = True
+        watchdog.start()
+        try:
+            for line in process.stdout:
+                self._log(f"build: {line.rstrip()}")
+            process.wait()
+        finally:
+            watchdog.cancel()
+        if timed_out.is_set():
+            raise RuntimeError(
+                f"Docker image build timed out after {DOCKER_BUILD_TIMEOUT} seconds"
+            )
         if process.returncode != 0:
             raise RuntimeError(
                 f"Docker image build failed ({process.returncode}); see logs above"
@@ -457,11 +479,17 @@ class ContainerManager:
 
     def copy_to(self, local_path: str, container_path: str):
         self._require_ready()
-        self._docker("cp", local_path, f"{self.container_name}:{container_path}")
+        self._docker(
+            "cp", local_path, f"{self.container_name}:{container_path}",
+            timeout=self.command_timeout,
+        )
 
     def copy_from(self, container_path: str, local_path: str):
         self._require_ready()
-        self._docker("cp", f"{self.container_name}:{container_path}", local_path)
+        self._docker(
+            "cp", f"{self.container_name}:{container_path}", local_path,
+            timeout=self.command_timeout,
+        )
 
     def stop_container(self):
         """Stop or remove the container on server exit.

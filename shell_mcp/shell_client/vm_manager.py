@@ -16,6 +16,12 @@ ISO_NAME_RE = re.compile(r"debian-(\d+\.\d+\.\d+)-amd64-netinst\.iso")
 ISO_FALLBACK_NAME = "debian-13.6.0-amd64-netinst.iso"
 ISO_MIN_SIZE = 500 * 1024 * 1024  # 500MB — netinst is ~754MB
 TOOLCHAIN_VERSION = "2"
+# Upper bounds (seconds) for host-side helper commands so a hung VirtualBox or
+# SSH call can never block the server forever.
+RUN_TIMEOUT = int(os.getenv("VM_RUN_TIMEOUT", "1800"))          # vboxmanage / ip / generic helpers
+SSH_PROBE_TIMEOUT = int(os.getenv("VM_SSH_PROBE_TIMEOUT", "90"))     # short remote checks (marker file, sudo -n true)
+SSH_PROVISION_TIMEOUT = int(os.getenv("VM_PROVISION_TIMEOUT", "7200"))  # toolchain install over apt in the guest
+
 TOOLCHAIN_MARKER = f"/var/lib/shell-mcp/toolchain-{TOOLCHAIN_VERSION}"
 TOOLCHAIN_SNAPSHOT = f"clean-base-toolchain-{TOOLCHAIN_VERSION}"
 
@@ -162,12 +168,14 @@ class VMManager:
             os.getenv("SSH_KNOWN_HOSTS", "~/.shell_mcp/known_hosts")
         )
 
-    def _run(self, *args, check=True, capture=True) -> subprocess.CompletedProcess:
+    def _run(self, *args, check=True, capture=True, timeout=RUN_TIMEOUT) -> subprocess.CompletedProcess:
         result = subprocess.run(
             args,
             check=False,
             capture_output=capture,
             text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=timeout,
         )
         if check and result.returncode != 0:
             stderr = result.stderr.strip() if result.stderr else ""
@@ -457,11 +465,13 @@ class VMManager:
         result = subprocess.run(
             [
                 "ssh", "-o", "StrictHostKeyChecking=no", "-o", "BatchMode=yes",
+                "-o", "ConnectTimeout=30",
                 "-p", str(port), "-i", self.ssh_key_path,
                 f"{self.vm_user}@{host}", f"test -f {TOOLCHAIN_MARKER}",
             ],
             capture_output=True,
             text=True,
+            timeout=SSH_PROBE_TIMEOUT,
         )
         return result.returncode == 0
 
@@ -476,20 +486,23 @@ class VMManager:
 
         ssh = [
             "ssh", "-o", "StrictHostKeyChecking=no", "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=30",
             "-p", str(port), "-i", self.ssh_key_path, f"{self.vm_user}@{host}",
         ]
         passwordless = subprocess.run(
             [*ssh, "sudo -n true"], capture_output=True, text=True,
+            timeout=SSH_PROBE_TIMEOUT,
         ).returncode == 0
         if passwordless:
             result = subprocess.run(
                 [*ssh, "sudo -n /bin/sh -s"], input=script,
-                capture_output=True, text=True,
+                capture_output=True, text=True, timeout=SSH_PROVISION_TIMEOUT,
             )
         else:
             result = subprocess.run(
                 [*ssh, "sudo -S -p '' /bin/sh -s"],
                 input=f"{self.vm_pass}\n{script}", capture_output=True, text=True,
+                timeout=SSH_PROVISION_TIMEOUT,
             )
         if result.returncode != 0:
             detail = result.stderr.strip() or result.stdout.strip() or "unknown error"
@@ -781,7 +794,7 @@ class VMManager:
                     return addr
         return None
 
-    def wait_for_ssh(self, timeout: int = 600, interval: int = 10) -> str:
+    def wait_for_ssh(self, timeout: int = 1800, interval: int = 10) -> str:
         """Wait for SSH to become reachable. Returns the SSH host to use."""
         if self.network_mode == "hostonly":
             # NAT port-forward hangs during banner exchange with dual NICs
@@ -813,20 +826,26 @@ class VMManager:
 
                 spinner.update(f"Waiting for SSH {host}:{port} ({elapsed}s)")
 
-                result = subprocess.run(
-                    [
-                        "ssh",
-                        "-o", "StrictHostKeyChecking=no",
-                        "-o", "ConnectTimeout=5",
-                        "-o", "BatchMode=yes",
-                        "-p", str(port),
-                        "-i", self.ssh_key_path,
-                        f"{self.vm_user}@{host}",
-                        "echo ok",
-                    ],
-                    capture_output=True,
-                    text=True,
-                )
+                try:
+                    result = subprocess.run(
+                        [
+                            "ssh",
+                            "-o", "StrictHostKeyChecking=no",
+                            "-o", "ConnectTimeout=15",
+                            "-o", "BatchMode=yes",
+                            "-p", str(port),
+                            "-i", self.ssh_key_path,
+                            f"{self.vm_user}@{host}",
+                            "echo ok",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                    )
+                except subprocess.TimeoutExpired:
+                    # Banner exchange can hang (NAT forward); just retry.
+                    time.sleep(interval)
+                    continue
                 if result.returncode == 0 and "ok" in result.stdout:
                     return host
                 time.sleep(interval)
@@ -852,8 +871,10 @@ class VMManager:
             return None
 
         try:
-            result = self._run("ssh-keyscan", "-p", str(port), host, check=False)
-        except OSError as exc:
+            result = self._run(
+                "ssh-keyscan", "-T", "30", "-p", str(port), host, check=False, timeout=60,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
             # Pinning is part of start-up; never let it take the VM down with it.
             self._log(f"ssh-keyscan failed ({exc}) -- host key not pinned")
             return None
@@ -914,7 +935,7 @@ class VMManager:
             with _Spinner("Creating and configuring VM"):
                 self.create_vm()
             self.start_vm()
-            host = self.wait_for_ssh(timeout=1200)
+            host = self.wait_for_ssh(timeout=3600)
             port = 2222 if self.network_mode == "nat" else self.ssh_port
             self._ensure_guest_toolchain(host, port)
             with _Spinner("Taking post-install snapshot"):
@@ -929,7 +950,7 @@ class VMManager:
             else:
                 self._log("clean-base snapshot not found — starting as-is")
             self.start_vm()
-            host = self.wait_for_ssh(timeout=120)
+            host = self.wait_for_ssh(timeout=300)
 
         port = 2222 if self.network_mode == "nat" else self.ssh_port
         if state != "not_found":

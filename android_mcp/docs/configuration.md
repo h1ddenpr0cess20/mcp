@@ -115,7 +115,7 @@ When multiple devices are connected, specify which one to use:
 
 | Variable      | Default | Description |
 |---------------|---------|-------------|
-| `ADB_TIMEOUT` | `30`    | Command timeout in seconds |
+| `ADB_TIMEOUT` | `60`    | Command timeout in seconds |
 
 ---
 

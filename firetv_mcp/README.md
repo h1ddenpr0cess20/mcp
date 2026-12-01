@@ -63,7 +63,7 @@ Copy `.env.example` to `.env` and set your Fire TV's IP address.
 |---|---|---|
 | `FIRETV_HOST` | *(none)* | Fire TV IP for WiFi ADB |
 | `FIRETV_PORT` | `5555` | ADB port for WiFi connection |
-| `ADB_TIMEOUT` | `10` | Command timeout in seconds |
+| `ADB_TIMEOUT` | `30` | Command timeout in seconds |
 | `FILE_SERVER_HOST` | `127.0.0.1` | HTTPS file server bind address |
 | `FILE_SERVER_PORT` | `9815` | HTTPS file server port |
 | `FILES_DIR` | `~/firetv-mcp-files` | Local directory for served files |

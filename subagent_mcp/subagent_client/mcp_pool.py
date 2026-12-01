@@ -4,6 +4,11 @@ from dataclasses import dataclass, field
 
 from fastmcp import Client
 
+# Seconds. Connecting + listing tools, and a single tool call, are each bounded
+# so one unresponsive MCP server cannot hang the whole subagent loop.
+MCP_CONNECT_TIMEOUT = float(os.getenv("SUBAGENT_MCP_CONNECT_TIMEOUT", "60"))
+MCP_CALL_TIMEOUT = float(os.getenv("SUBAGENT_MCP_CALL_TIMEOUT", "900"))
+
 
 @dataclass
 class MCPServer:
@@ -90,8 +95,17 @@ class MCPPool:
         """Connect to a server and fetch its tool schemas."""
         server = self._servers[name]
         client = Client(server.url)
-        async with client:
-            mcp_tools = await client.list_tools()
+
+        async def _list():
+            async with client:
+                return await client.list_tools()
+
+        try:
+            mcp_tools = await asyncio.wait_for(_list(), MCP_CONNECT_TIMEOUT)
+        except asyncio.TimeoutError:
+            raise TimeoutError(
+                f"MCP server '{name}' did not respond within {MCP_CONNECT_TIMEOUT:g}s"
+            ) from None
 
         tools = []
         for t in mcp_tools:
@@ -185,8 +199,17 @@ class MCPPool:
         """Execute a tool call against an MCP server."""
         server = self._servers[server_name]
         client = Client(server.url)
-        async with client:
-            result = await client.call_tool(tool_name, arguments)
+
+        async def _call():
+            async with client:
+                return await client.call_tool(tool_name, arguments)
+
+        try:
+            result = await asyncio.wait_for(_call(), MCP_CALL_TIMEOUT)
+        except asyncio.TimeoutError:
+            raise TimeoutError(
+                f"Tool '{tool_name}' on '{server_name}' timed out after {MCP_CALL_TIMEOUT:g}s"
+            ) from None
         # Extract text content from the result
         parts = []
         for block in result.content:
