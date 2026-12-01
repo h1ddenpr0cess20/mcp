@@ -139,7 +139,7 @@ class TestSideload:
             ["adb", "install", "-r", "/tmp/app.apk"],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=600,
         )
 
 
