@@ -48,7 +48,8 @@ def test_speak_returns_a_working_url(server):
 
 def test_errors_come_back_as_dicts(server):
     assert "Unknown speaker" in call(server, "speak", text="Hi.", speaker="nobody")["error"]
-    assert "not found" in call(server, "delete_voice_profile", name="ghost")["error"]
+    missing = call(server, "delete_voice_profile", name="ghost")
+    assert "not found" in missing["error"]
 
 
 def test_design_then_clone_profile(server):
@@ -57,5 +58,6 @@ def test_design_then_clone_profile(server):
     assert call(server, "list_voice_profiles")["count"] == 1
     cloned = call(server, "clone_voice", text="Now a much longer script. " * 30, profile="host")
     assert cloned["profile"] == "host" and cloned["chunks"] > 1
-    assert call(server, "unload_models")["unloaded"]
+    unloaded = call(server, "unload_models")
+    assert unloaded["unloaded"]
     assert call(server, "voice_status")["loaded_models"] == []

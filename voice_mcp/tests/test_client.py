@@ -140,14 +140,16 @@ class TestProfiles:
         listed = client.profiles.list()
         assert [p["name"] for p in listed] == ["My_Voice"]
         assert listed[0]["ref_text"] == "words"
-        assert client.profiles.delete("My Voice") == "My_Voice"
+        deleted = client.profiles.delete("My Voice")
+        assert deleted == "My_Voice"
         assert client.profiles.list() == []
 
     def test_create_refuses_overwrite_unless_asked(self, client, ref_wav):
         client.create_profile("me", ref_wav, "one")
         with pytest.raises(VoiceError, match="already exists"):
             client.create_profile("me", ref_wav, "two")
-        assert client.create_profile("me", ref_wav, "two", overwrite=True)["ref_text"] == "two"
+        replaced = client.create_profile("me", ref_wav, "two", overwrite=True)
+        assert replaced["ref_text"] == "two"
 
     def test_saved_prompt_round_trips_through_safe_load(self, client, ref_wav):
         client.create_profile("me", ref_wav, "words")
