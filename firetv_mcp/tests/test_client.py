@@ -226,7 +226,7 @@ class TestPushPull:
             ["adb", "push", "/local/file.txt", "/sdcard/file.txt"],
             capture_output=True,
             text=True,
-            timeout=300,
+            timeout=900,
         )
         assert result["exit_code"] == 0
 
@@ -243,6 +243,6 @@ class TestPushPull:
             ["adb", "pull", "/sdcard/photo.jpg", "/local/photo.jpg"],
             capture_output=True,
             text=True,
-            timeout=300,
+            timeout=900,
         )
         assert result["exit_code"] == 0

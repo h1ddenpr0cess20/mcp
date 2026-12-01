@@ -16,7 +16,7 @@ SEARXNG_DIR = os.path.join(_DIR, "searxng", "searxng-src")
 SETTINGS_PATH = os.path.join(_DIR, "searxng", "settings.yml")
 DEFAULT_PORT = 8888
 # Seconds allowed for each git clone / pip install step during first-run setup.
-INSTALL_TIMEOUT = int(os.getenv("SEARXNG_INSTALL_TIMEOUT", "1800"))
+INSTALL_TIMEOUT = int(os.getenv("SEARXNG_INSTALL_TIMEOUT", "7200"))
 DEFAULT_HOST = "127.0.0.1"
 
 _process: subprocess.Popen | None = None
@@ -64,10 +64,10 @@ def _install():
     print("[web-mcp] SearXNG installed.", flush=True)
 
 
-def _health_check(url: str, retries: int = 30) -> bool:
+def _health_check(url: str, retries: int = int(os.getenv("SEARXNG_START_TIMEOUT", "180"))) -> bool:
     for _ in range(retries):
         try:
-            r = httpx.get(f"{url}/search", params={"q": "test", "format": "json"}, timeout=2)
+            r = httpx.get(f"{url}/search", params={"q": "test", "format": "json"}, timeout=10)
             if r.status_code == 200:
                 return True
         except (httpx.ConnectError, httpx.TimeoutException):
@@ -87,7 +87,7 @@ def _shutdown():
         return
     process.send_signal(signal.SIGTERM)
     try:
-        process.wait(timeout=5)
+        process.wait(timeout=15)
     except subprocess.TimeoutExpired:
         process.kill()
 
@@ -99,7 +99,7 @@ def ensure_running(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> str:
 
     # Already running?
     try:
-        r = httpx.get(f"{url}/search", params={"q": "test", "format": "json"}, timeout=2)
+        r = httpx.get(f"{url}/search", params={"q": "test", "format": "json"}, timeout=10)
         if r.status_code == 200:
             return url
     except (httpx.ConnectError, httpx.TimeoutException):

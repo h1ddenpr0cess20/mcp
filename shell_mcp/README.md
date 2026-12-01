@@ -45,7 +45,7 @@ When pointing at an existing host instead, add its key first:
 ```sh
 ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 ```
-| `SSH_TIMEOUT` | `10` | Connection timeout (seconds) |
+| `SSH_TIMEOUT` | `30` | Connection timeout (seconds) |
 | `COMMAND_TIMEOUT` | `30` | Per-command timeout (seconds) |
 
 ### VirtualBox auto-managed VM (optional)

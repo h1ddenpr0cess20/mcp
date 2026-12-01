@@ -21,7 +21,7 @@ class ShellClient:
         self.known_hosts = os.path.expanduser(
             known_hosts or os.getenv("SSH_KNOWN_HOSTS", "~/.shell_mcp/known_hosts")
         )
-        self.timeout = int(os.getenv("SSH_TIMEOUT", "10"))
+        self.timeout = int(os.getenv("SSH_TIMEOUT", "30"))
         self.command_timeout = int(os.getenv("COMMAND_TIMEOUT", "1200"))
         self._client: paramiko.SSHClient | None = None
 

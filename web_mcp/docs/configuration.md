@@ -100,8 +100,8 @@ When `SEARXNG_URL` is set, the server connects to that instance directly and doe
 | Variable       | Default                 | Description |
 |----------------|-------------------------|-------------|
 | `SEARXNG_URL`  | `http://127.0.0.1:8888` | URL of the SearXNG instance to use. Set to skip auto-start. |
-| `SEARXNG_TIMEOUT` | `30`                | Timeout in seconds for search requests. |
-| `FETCH_TIMEOUT`   | `30`                | Timeout in seconds for URL fetch requests. |
+| `SEARXNG_TIMEOUT` | `60`                | Timeout in seconds for search requests. |
+| `FETCH_TIMEOUT`   | `60`                | Timeout in seconds for URL fetch requests. |
 
 ---
 

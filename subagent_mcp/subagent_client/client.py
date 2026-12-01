@@ -11,7 +11,7 @@ class SubagentClient:
         self.api_key = os.getenv("SUBAGENT_API_KEY", "lm-studio")
         self.default_model = os.getenv("SUBAGENT_DEFAULT_MODEL", "")
         self.max_tokens = int(os.getenv("SUBAGENT_MAX_TOKENS", "4000"))
-        self.timeout = int(os.getenv("SUBAGENT_TIMEOUT", "120"))
+        self.timeout = int(os.getenv("SUBAGENT_TIMEOUT", "600"))
         self.temperature = float(os.getenv("SUBAGENT_TEMPERATURE", "0.7"))
         self._optimal_workers = None
         env_workers = os.getenv("SUBAGENT_MAX_WORKERS")
@@ -92,7 +92,7 @@ class SubagentClient:
 
     def list_models(self):
         """List available models on the local endpoint."""
-        with httpx.Client(timeout=httpx.Timeout(10, connect=5)) as client:
+        with httpx.Client(timeout=httpx.Timeout(30, connect=10)) as client:
             resp = client.get(
                 f"{self.base_url}/models",
                 headers=self._headers(),
@@ -121,7 +121,7 @@ class SubagentClient:
         if tools:
             body["tools"] = tools
 
-        with httpx.Client(timeout=httpx.Timeout(self.timeout, connect=10)) as http:
+        with httpx.Client(timeout=httpx.Timeout(self.timeout, connect=30)) as http:
             for _ in range(max_turns):
                 resp = http.post(
                     f"{self.base_url}/responses",

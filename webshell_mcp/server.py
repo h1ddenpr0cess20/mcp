@@ -32,8 +32,8 @@ signal.signal(signal.SIGTERM, _handle_signal)
 
 # --- Web setup ---
 SEARXNG_URL = os.environ.get("SEARXNG_URL") or _conn["searxng_url"]
-SEARXNG_TIMEOUT = float(os.environ.get("SEARXNG_TIMEOUT", "30"))
-FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "30"))
+SEARXNG_TIMEOUT = float(os.environ.get("SEARXNG_TIMEOUT", "60"))
+FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "60"))
 FETCH_PROXIES = [p.strip() for p in os.environ.get("FETCH_PROXIES", "").split(",") if p.strip()]
 
 _search = SearchClient(SEARXNG_URL, timeout=SEARXNG_TIMEOUT)

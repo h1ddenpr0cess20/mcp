@@ -6,8 +6,8 @@ from fastmcp import Client
 
 # Seconds. Connecting + listing tools, and a single tool call, are each bounded
 # so one unresponsive MCP server cannot hang the whole subagent loop.
-MCP_CONNECT_TIMEOUT = float(os.getenv("SUBAGENT_MCP_CONNECT_TIMEOUT", "30"))
-MCP_CALL_TIMEOUT = float(os.getenv("SUBAGENT_MCP_CALL_TIMEOUT", "300"))
+MCP_CONNECT_TIMEOUT = float(os.getenv("SUBAGENT_MCP_CONNECT_TIMEOUT", "60"))
+MCP_CALL_TIMEOUT = float(os.getenv("SUBAGENT_MCP_CALL_TIMEOUT", "900"))
 
 
 @dataclass

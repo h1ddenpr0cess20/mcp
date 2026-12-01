@@ -9,8 +9,8 @@ class ADBClient:
         self.host = host or os.getenv("FIRETV_HOST") or os.getenv("ADB_HOST")
         self.port = int(port or os.getenv("FIRETV_PORT") or os.getenv("ADB_PORT", 5555))
         self.serial = serial or os.getenv("ADB_SERIAL")
-        self.timeout = int(os.getenv("ADB_TIMEOUT", 10))
-        self.transfer_timeout = int(os.getenv("ADB_TRANSFER_TIMEOUT", 300))
+        self.timeout = int(os.getenv("ADB_TIMEOUT", 30))
+        self.transfer_timeout = int(os.getenv("ADB_TRANSFER_TIMEOUT", 900))
 
     def _adb(self, *args, timeout=None) -> dict:
         """Run an adb command and return stdout, stderr, exit_code."""
@@ -72,7 +72,7 @@ class ADBClient:
         def try_connect(ip):
             try:
                 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                s.settimeout(0.3)
+                s.settimeout(float(os.getenv("SCAN_CONNECT_TIMEOUT", "1.0")))
                 if s.connect_ex((ip, 5555)) == 0:
                     s.close()
                     r = self._adb("connect", f"{ip}:5555")
@@ -97,7 +97,7 @@ class ADBClient:
         try:
             result = subprocess.run(
                 ["ip", "route", "show", "default"],
-                capture_output=True, text=True, timeout=5
+                capture_output=True, text=True, timeout=15
             )
             for part in result.stdout.split():
                 if part.count(".") == 3:

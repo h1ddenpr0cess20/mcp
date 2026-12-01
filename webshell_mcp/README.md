@@ -45,7 +45,7 @@ Copy `.env.example` to `.env` and fill in values.
 
 Unknown SSH host keys are rejected. `VMManager` pins the managed VM's key into
 `SSH_KNOWN_HOSTS` as soon as the VM answers SSH, so that path needs no setup.
-| `SSH_TIMEOUT` | `10` | Connection timeout (seconds) |
+| `SSH_TIMEOUT` | `30` | Connection timeout (seconds) |
 | `COMMAND_TIMEOUT` | `30` | Per-command timeout (seconds) |
 
 ### VirtualBox auto-managed VM (optional)
@@ -78,8 +78,8 @@ runtimes and services remain project-local to avoid unnecessary image growth.
 | Variable | Default | Description |
 |---|---|---|
 | `SEARXNG_URL` | *(auto-detected)* | Override SearXNG URL (default: constructed from VM IP + port) |
-| `SEARXNG_TIMEOUT` | `30` | SearXNG request timeout (seconds) |
-| `FETCH_TIMEOUT` | `30` | URL fetch timeout (seconds) |
+| `SEARXNG_TIMEOUT` | `60` | SearXNG request timeout (seconds) |
+| `FETCH_TIMEOUT` | `60` | URL fetch timeout (seconds) |
 | `FETCH_PROXIES` | *(none)* | Comma-separated proxy URLs, rotated randomly per request |
 
 ### File server

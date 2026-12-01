@@ -9,8 +9,8 @@ class ADBClient:
         self.host = host or os.getenv("ADB_HOST")
         self.port = int(port or os.getenv("ADB_PORT", 5555))
         self.serial = serial or os.getenv("ADB_SERIAL")
-        self.timeout = int(os.getenv("ADB_TIMEOUT", 30))
-        self.transfer_timeout = int(os.getenv("ADB_TRANSFER_TIMEOUT", 300))
+        self.timeout = int(os.getenv("ADB_TIMEOUT", 60))
+        self.transfer_timeout = int(os.getenv("ADB_TRANSFER_TIMEOUT", 900))
 
     def _adb(self, *args, timeout=None) -> dict:
         """Run an adb command and return stdout, stderr, exit_code."""

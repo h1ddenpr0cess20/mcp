@@ -17,7 +17,7 @@ These variables control how the server connects to the VM (or any external SSH t
 | `SSH_USER` | `ai-agent` | string | SSH username on the remote host. |
 | `SSH_KEY_PATH` | `~/.ssh/ai_vm_key` | path | Path to the SSH private key. Used by preference. |
 | `SSH_PASSWORD` | *(none)* | string | Password fallback if no private key is available. Not recommended. |
-| `SSH_TIMEOUT` | `10` | int | TCP connection timeout in seconds. |
+| `SSH_TIMEOUT` | `30` | int | TCP connection timeout in seconds. |
 | `COMMAND_TIMEOUT` | `30` | int | Per-command execution timeout in seconds. Long-running commands (compilation, large downloads) may need this increased. |
 
 ---
@@ -72,8 +72,8 @@ Subsequent starts skip all of the above and connect immediately.
 | Variable | Default | Type | Description |
 |---|---|---|---|
 | `SEARXNG_URL` | *(auto-detected)* | URL | Override the SearXNG URL. When omitted, the server constructs the URL from the VM's IP and `SEARXNG_PORT` at startup. Set this when pointing at an external SearXNG instance. |
-| `SEARXNG_TIMEOUT` | `30` | float | HTTP timeout in seconds for SearXNG requests. |
-| `FETCH_TIMEOUT` | `30` | float | Timeout in seconds for each `fetch_url` call (the `curl_cffi` fast path). The SSH command timeout is set to three times this value to allow for the Playwright fallback. |
+| `SEARXNG_TIMEOUT` | `60` | float | HTTP timeout in seconds for SearXNG requests. |
+| `FETCH_TIMEOUT` | `60` | float | Timeout in seconds for each `fetch_url` call (the `curl_cffi` fast path). The SSH command timeout is set to three times this value to allow for the Playwright fallback. |
 | `FETCH_PROXIES` | *(none)* | string | Comma-separated list of proxy URLs. Rotated randomly per request. Used by both the `curl_cffi` fast path and the Playwright fallback. |
 
 ### Proxy format

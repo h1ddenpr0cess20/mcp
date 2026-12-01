@@ -132,7 +132,7 @@ class AppManager:
 
     def sideload(self, apk_path: str) -> dict:
         """Install an APK from the local host onto the Fire TV."""
-        return self._adb._adb("install", "-r", apk_path, timeout=120)
+        return self._adb._adb("install", "-r", apk_path, timeout=600)
 
     def uninstall_app(self, name: str) -> dict:
         """Uninstall an app by friendly name or package name."""

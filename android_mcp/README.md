@@ -51,7 +51,7 @@ Copy `.env.example` to `.env` and fill in values.
 | `ADB_HOST` | *(none)* | Device IP for WiFi ADB (leave blank for USB/emulator) |
 | `ADB_PORT` | `5555` | ADB port for WiFi connection |
 | `ADB_SERIAL` | *(none)* | Device serial (for multiple devices) |
-| `ADB_TIMEOUT` | `30` | Command timeout in seconds |
+| `ADB_TIMEOUT` | `60` | Command timeout in seconds |
 | `SCREENSHOT_DIR` | `/tmp/android_screenshots` | Local directory for saved screenshots |
 | `FILE_SERVER_HOST` | `127.0.0.1` | HTTPS file server bind address |
 | `FILE_SERVER_PORT` | `9701` | HTTPS file server port |

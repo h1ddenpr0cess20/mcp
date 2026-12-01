@@ -19,11 +19,11 @@ DOCKER_COMMAND_CANDIDATES = (["docker"], ["sudo", "-n", "docker"])
 
 # Probes and lifecycle commands are quick; a cap keeps an unreachable daemon
 # from wedging setup instead of reporting a usable error.
-DOCKER_PROBE_TIMEOUT = 30
+DOCKER_PROBE_TIMEOUT = int(os.getenv("DOCKER_PROBE_TIMEOUT", "60"))
 # Default cap for ordinary docker CLI calls (start, stop, rm, inspect, ...).
-DOCKER_COMMAND_TIMEOUT = int(os.getenv("DOCKER_COMMAND_TIMEOUT", "120"))
+DOCKER_COMMAND_TIMEOUT = int(os.getenv("DOCKER_COMMAND_TIMEOUT", "300"))
 # Cap for building the sandbox image (first run can be slow).
-DOCKER_BUILD_TIMEOUT = int(os.getenv("DOCKER_BUILD_TIMEOUT", "1800"))
+DOCKER_BUILD_TIMEOUT = int(os.getenv("DOCKER_BUILD_TIMEOUT", "7200"))
 
 # Setup retries after a failure, backing off so a permanently broken daemon
 # does not get re-probed on every single tool call.
