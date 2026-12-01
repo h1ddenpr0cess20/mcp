@@ -1,6 +1,6 @@
 import pytest
 
-from tests.conftest import load, response
+from tests.wiki_helpers import load, response
 from wikipedia_client.api import WikiError
 from wikipedia_client.commons import _file_title
 

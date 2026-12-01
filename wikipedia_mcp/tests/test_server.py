@@ -7,7 +7,7 @@ import sys
 import pytest
 from fastmcp import Client
 
-from tests.conftest import load, response
+from tests.wiki_helpers import load, response
 
 
 @pytest.fixture

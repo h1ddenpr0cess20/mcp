@@ -1,7 +1,7 @@
 import pytest
 import requests
 
-from tests.conftest import response
+from tests.wiki_helpers import response
 from wikipedia_client.api import MediaWikiAPI, WikiError, check_language, clean_url, strip_html
 
 
