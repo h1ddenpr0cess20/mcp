@@ -36,27 +36,30 @@ def _publish(result: dict) -> dict:
 @_errors_as_dict
 def speak(text: str, speaker: str = "", language: str = "", instruct: str = "",
           format: str = "", filename: str = "") -> dict:
-    """Turn text into speech using one of the built-in preset voices.
+    """Turn text into speech with a preset voice or a saved voice.
 
     The quickest way to voice something. Long text is split at sentence
     boundaries and joined into one file. Call `list_speakers` to see the
-    voices; for a voice that doesn't exist yet use `design_voice`, and for
-    a specific person's voice use `clone_voice`.
+    preset speakers and saved voices. Saved voices are ones made with
+    `design_voice` (save_as) or `create_voice_profile`; pass their name as
+    speaker. To invent a new voice use `design_voice`.
 
     Args:
         text: What to say.
-        speaker: Preset speaker name (empty for the model's first speaker).
+        speaker: Preset speaker or saved voice name (empty for the model's
+            first preset speaker).
         language: Language name such as "English", "Chinese", "Japanese"
             (empty to auto-detect).
-        instruct: Optional delivery direction, e.g. "speak slowly and
-            sadly" or "excited, like a sports announcer".
+        instruct: Optional delivery direction for preset speakers, e.g.
+            "speak slowly and sadly" (ignored for saved voices).
         format: wav, mp3, flac, or ogg (empty for the configured default).
         filename: Optional output file name; the extension is set by format.
 
     Returns:
         Dict with url (local HTTP link to the audio), path, filename,
         format, duration_seconds, sample_rate, speaker, model, chunks, and
-        generation_seconds; or {"error": ...}.
+        generation_seconds (saved_voice is true when a saved voice was
+        used); or {"error": ...}.
     """
     return _publish(_voice.speak(text, speaker, language, instruct, format, filename))
 
@@ -69,8 +72,9 @@ def design_voice(text: str, description: str, language: str = "", format: str = 
 
     Each call produces a different voice, even with the same description,
     so text is limited to 500 characters. To keep a designed voice, pass
-    save_as: the clip is saved as a voice profile, and `clone_voice` with
-    that profile then speaks any amount of text in the same voice.
+    save_as: it is saved under that name, and `speak` with
+    speaker=<that name> then says any amount of text in the same voice.
+    Without save_as the voice can't be reused.
 
     Args:
         text: What to say (at most 500 characters).
@@ -83,8 +87,8 @@ def design_voice(text: str, description: str, language: str = "", format: str = 
 
     Returns:
         Dict with url, path, filename, format, duration_seconds,
-        sample_rate, model, and (when save_as is set) profile; or
-        {"error": ...}.
+        sample_rate, model, and (when save_as is set) profile and usage;
+        or {"error": ...}.
     """
     return _publish(_voice.design(text, description, language, format, filename, save_as))
 
@@ -173,13 +177,14 @@ def delete_voice_profile(name: str) -> dict:
 
 @mcp.tool
 def list_speakers() -> dict:
-    """List the preset speakers and languages available to `speak`.
+    """List every voice `speak` can use: preset speakers and saved voices.
 
     Loads the preset-voice model if it isn't loaded yet, which can take
     a while on first use.
 
     Returns:
-        Dict with model, speakers (list of str), and languages (list of str).
+        Dict with model, speakers (preset names), saved_voices (names from
+        design_voice save_as or create_voice_profile), and languages.
     """
     return _voice.speakers()
 

@@ -35,9 +35,37 @@ class TestSpeak:
         assert kwargs["language"] == "Auto"
         assert kwargs["instruct"] is None
 
-    def test_unknown_speaker(self, client):
-        with pytest.raises(VoiceError, match="Unknown speaker 'bob'. Available: aiden, serena"):
+    def test_unknown_speaker_lists_presets_and_saved_voices(self, client, ref_wav):
+        with pytest.raises(VoiceError, match="Preset speakers: aiden, serena. Saved voices: none. .*save_as"):
             client.speak("Hi.", speaker="bob")
+        client.create_profile("narrator", ref_wav, "words")
+        with pytest.raises(VoiceError, match="Saved voices: narrator."):
+            client.speak("Hi.", speaker="bob")
+
+    def test_designed_voice_is_reusable_by_name(self, client):
+        designed = client.design("Ahoy there.", "gruff sea captain", save_as="captain")
+        assert "speak(speaker='captain')" in designed["usage"]
+        result = client.speak("A much longer line for the captain to say.", speaker="captain")
+        assert result["speaker"] == "captain"
+        assert result["saved_voice"] is True
+        assert result["model"] == DEFAULT_CLONE_MODEL
+        kind, kwargs = _last_model(client, DEFAULT_CLONE_MODEL).calls[-1]
+        assert kind == "clone" and "voice_clone_prompt" in kwargs
+        assert "note" not in result
+
+    def test_saved_voice_ignores_instruct_with_a_note(self, client, ref_wav):
+        client.create_profile("narrator", ref_wav, "words")
+        result = client.speak("Hi.", speaker="narrator", instruct="whisper")
+        assert "instruct was ignored" in result["note"]
+
+    def test_preset_speaker_still_uses_custom_model(self, client):
+        result = client.speak("Hi.", speaker="serena")
+        assert result["model"] == DEFAULT_CUSTOM_MODEL
+        assert "saved_voice" not in result
+
+    def test_speaker_that_is_not_a_valid_profile_name(self, client):
+        with pytest.raises(VoiceError, match="Unknown speaker '///'"):
+            client.speak("Hi.", speaker="///")
 
     def test_long_text_is_chunked_and_joined(self, client):
         sentence = "This is a sentence of moderate length. "
@@ -229,8 +257,11 @@ class TestModels:
         assert status["loaded_models"] == []
         assert fake_model.loads == []
 
-    def test_speakers(self, client):
-        assert client.speakers()["speakers"] == ["aiden", "serena"]
+    def test_speakers_include_saved_voices(self, client, ref_wav):
+        client.create_profile("narrator", ref_wav, "words")
+        result = client.speakers()
+        assert result["speakers"] == ["aiden", "serena"]
+        assert result["saved_voices"] == ["narrator"]
 
 
 def test_calls_match_real_qwen_tts_signatures(client, ref_wav):

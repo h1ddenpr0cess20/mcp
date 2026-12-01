@@ -50,10 +50,10 @@ design_voice(
 )
 ```
 
-Listen to the result. If it isn't right, delete the profile with `delete_voice_profile(name="captain")` and design again. You can also design without `save_as` until you hear one you like, then save that take with `create_voice_profile(name="captain", ref_audio=<its path>, ref_text=<its text>)`. Once you're happy, use the profile for everything else:
+Listen to the result. If it isn't right, delete the profile with `delete_voice_profile(name="captain")` and design again. You can also design without `save_as` until you hear one you like, then save that take with `create_voice_profile(name="captain", ref_audio=<its path>, ref_text=<its text>)`. Once you're happy, use the voice by name for everything else:
 
 ```
-clone_voice(text="<a whole chapter of dialogue>", profile="captain")
+speak(text="<a whole chapter of dialogue>", speaker="captain")
 ```
 
 ---

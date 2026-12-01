@@ -104,7 +104,19 @@ class VoiceClient:
 
     def speak(self, text: str, speaker: str = "", language: str = "", instruct: str = "",
               fmt: str = "", filename: str = "") -> dict:
-        """Generate speech with one of the CustomVoice model's preset speakers."""
+        """Generate speech with a preset speaker, or with a saved voice profile.
+
+        A saved voice (from design_voice with save_as, or create_voice_profile)
+        is used when speaker names one, so callers don't need to know which
+        tool made the voice. Saved voices take precedence over presets.
+        """
+        if speaker and self._saved_voice(speaker):
+            result = self.clone(text, profile=speaker, language=language, fmt=fmt, filename=filename)
+            result["speaker"] = result.pop("profile")
+            result["saved_voice"] = True
+            if instruct:
+                result["note"] = "instruct was ignored: saved voices use the clone model, which takes no delivery directions."
+            return result
         started = time.monotonic()
         chunks = self._check_text(text, chunk=True)
         model_id = self.models.custom_model
@@ -116,13 +128,24 @@ class VoiceClient:
                     raise VoiceError(f"Model '{model_id}' has no preset speakers.")
                 speaker = supported[0]
             elif supported and speaker.lower() not in {s.lower() for s in supported}:
-                raise VoiceError(f"Unknown speaker '{speaker}'. Available: {', '.join(supported)}.")
+                saved = [p["name"] for p in self.profiles.list()]
+                raise VoiceError(
+                    f"Unknown speaker '{speaker}'. Preset speakers: {', '.join(supported)}. "
+                    f"Saved voices: {', '.join(saved) or 'none'}. A voice from design_voice "
+                    "is only saved when save_as is set."
+                )
             audio, sr = self._run(chunks, lambda c: model.generate_custom_voice(
                 text=c, speaker=speaker, language=self._language(language), instruct=instruct or None,
             ))
         result = self._save(audio, sr, "speak", fmt, filename, model_id, len(chunks), started)
         result["speaker"] = speaker
         return result
+
+    def _saved_voice(self, name: str) -> bool:
+        try:
+            return self.profiles.exists(name)
+        except VoiceError:  # not a valid profile name, so not a saved voice
+            return False
 
     def design(self, text: str, description: str, language: str = "", fmt: str = "",
                filename: str = "", save_as: str = "") -> dict:
@@ -144,6 +167,8 @@ class VoiceClient:
             # Qwen's recommended "design, then clone" flow: the designed clip and
             # its text become the reference for a reusable clone profile.
             result["profile"] = self._create_profile(save_as, (audio, sr), chunks[0], False)
+            name = result["profile"]["name"]
+            result["usage"] = f"Saved. Reuse this voice with speak(speaker='{name}') or clone_voice(profile='{name}')."
         return result
 
     def clone(self, text: str, profile: str = "", ref_audio: str = "", ref_text: str = "",
@@ -211,7 +236,8 @@ class VoiceClient:
             model = self.models.get(model_id)
             speakers = model.get_supported_speakers() or []
             languages = model.get_supported_languages() or []
-        return {"model": model_id, "speakers": speakers, "languages": languages}
+        saved = [p["name"] for p in self.profiles.list()]
+        return {"model": model_id, "speakers": speakers, "saved_voices": saved, "languages": languages}
 
     def status(self) -> dict:
         return {

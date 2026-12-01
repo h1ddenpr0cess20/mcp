@@ -56,6 +56,8 @@ def test_design_then_clone_profile(server):
     designed = call(server, "design_voice", text="Hello there.", description="warm", save_as="host")
     assert designed["profile"]["name"] == "host"
     assert call(server, "list_voice_profiles")["count"] == 1
+    spoken = call(server, "speak", text="Speaking as the host.", speaker="host")
+    assert spoken["saved_voice"] is True and spoken["url"]
     cloned = call(server, "clone_voice", text="Now a much longer script. " * 30, profile="host")
     assert cloned["profile"] == "host" and cloned["chunks"] > 1
     unloaded = call(server, "unload_models")

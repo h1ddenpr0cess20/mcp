@@ -23,13 +23,13 @@ The server runs on HTTP transport at `127.0.0.1:9910` by default, with the audio
 
 ## Tools
 
-- **`speak`**: Speak text with a built-in preset speaker, with optional delivery directions ("whisper", "excited").
-- **`design_voice`**: Create a new voice from a description ("calm elderly British woman") and speak up to 500 characters. `save_as` keeps the voice as a profile.
+- **`speak`**: Speak text with a preset speaker (with optional delivery directions like "whisper" or "excited") or with any saved voice, by name.
+- **`design_voice`**: Create a new voice from a description ("calm elderly British woman") and speak up to 500 characters. `save_as` saves the voice so `speak` can use it by name.
 - **`clone_voice`**: Speak any amount of text in a saved profile's voice, or in the voice of a reference clip.
 - **`create_voice_profile`**: Save a reusable cloned voice from a 3–20 second clip and its transcript.
 - **`list_voice_profiles`**: List saved voice profiles.
 - **`delete_voice_profile`**: Delete a saved voice profile.
-- **`list_speakers`**: List the preset speakers and supported languages.
+- **`list_speakers`**: List the preset speakers, saved voices, and supported languages.
 - **`voice_status`**: Show the device, configured models, which models are loaded, and storage paths.
 - **`unload_models`**: Free GPU memory, for example before running a local LLM.
 
@@ -73,6 +73,6 @@ See [docs/configuration.md](docs/configuration.md) for details, [docs/tools.md](
 - A profile can only name the configured clone model or an official Qwen3-TTS Base model, so an edited profile can't make the server download and load an arbitrary repository.
 - **Dependency audit:** `qwen-tts` 0.1.1 (the latest release) pins `transformers==4.57.3` and `accelerate==1.12.0`, which have published vulnerabilities, and its `gradio` dependency holds Pillow below 13. The known exploits need a malicious model, config, or checkpoint, or call code this server doesn't use (training, image handling, saving tokenizers). Model IDs aren't tool parameters, so only the models you configure are loaded. Only point the `QWEN_TTS_*_MODEL` variables at repositories you trust. Re-check with `pip-audit` when `qwen-tts` releases a new version.
 - MP3, OGG, and FLAC are written by libsndfile (bundled with `soundfile`), so ffmpeg isn't needed.
-- Text longer than 500 characters is split at sentence boundaries, and the pieces are joined with a short pause. `design_voice` doesn't split text, because every call invents a new voice; design once with `save_as`, then use `clone_voice`.
+- Text longer than 500 characters is split at sentence boundaries, and the pieces are joined with a short pause. `design_voice` doesn't split text, because every call invents a new voice; design once with `save_as`, then use `speak` with that name.
 - Only clone voices you have permission to use.
 - See `server.py` for transport options (stdio, HTTP, SSE).

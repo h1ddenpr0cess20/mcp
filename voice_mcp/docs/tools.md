@@ -22,20 +22,20 @@ Complete reference for all tools exposed by the Voice MCP server.
 
 ## speak
 
-Speak text with one of the CustomVoice model's preset speakers.
+Speak text with one of the CustomVoice model's preset speakers, or with a saved voice (from `design_voice` with `save_as`, or `create_voice_profile`). A saved voice with the same name as a preset takes precedence.
 
 **Parameters**
 
 | Parameter | Type   | Required | Description |
 |-----------|--------|----------|-------------|
 | text      | string | yes      | What to say. Long text is split at sentence boundaries and joined. |
-| speaker   | string | no       | Preset speaker name (see `list_speakers`). Default: the model's first speaker. |
+| speaker   | string | no       | Preset speaker or saved voice name (see `list_speakers`). Default: the model's first preset speaker. |
 | language  | string | no       | Language name, e.g. `English`, `Chinese`, `Japanese`. Default: auto-detect. |
-| instruct  | string | no       | Delivery direction, e.g. `speak slowly and sadly`. |
+| instruct  | string | no       | Delivery direction for preset speakers, e.g. `speak slowly and sadly`. Saved voices ignore it, and the result includes a `note` saying so. |
 | format    | string | no       | `wav`, `mp3`, `flac`, or `ogg`. Default: `VOICE_FORMAT`. |
 | filename  | string | no       | Output file name. The extension is replaced to match `format`. |
 
-**Returns:** a [generated audio result](#generated-audio-result) plus `speaker`.
+**Returns:** a [generated audio result](#generated-audio-result) plus `speaker`, and `saved_voice: true` when a saved voice was used.
 
 ---
 
@@ -54,9 +54,9 @@ Create a new voice from a natural-language description and speak text with it. E
 | filename    | string | no       | Output file name. |
 | save_as     | string | no       | Save the designed voice as a profile with this name. |
 
-**Returns:** a [generated audio result](#generated-audio-result). With `save_as`, it also includes `profile` (the same fields as `create_voice_profile`).
+**Returns:** a [generated audio result](#generated-audio-result). With `save_as`, it also includes `profile` (the same fields as `create_voice_profile`) and `usage` (how to reuse the voice).
 
-With `save_as`, the generated clip and its text become the reference for a new clone profile, which is the "design, then clone" workflow Qwen recommends. Longer text in that voice then goes through `clone_voice`.
+With `save_as`, the generated clip and its text become the reference for a new clone profile, which is the "design, then clone" workflow Qwen recommends. Use the voice afterward with `speak(speaker="<name>")` (or `clone_voice(profile="<name>")`), for text of any length. Without `save_as`, the designed voice is not kept.
 
 ---
 
@@ -132,7 +132,7 @@ List saved profiles, newest first.
 
 ## list\_speakers
 
-List the preset speakers and languages supported by the `speak` model. Loads that model if it isn't loaded yet.
+List every voice `speak` accepts: `speakers` (presets), `saved_voices`, and `languages`. Loads the preset model if it isn't loaded yet.
 
 **Returns:** `model`, `speakers` (list), and `languages` (list).
 
