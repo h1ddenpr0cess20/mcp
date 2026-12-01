@@ -154,7 +154,7 @@ class VoiceClient:
         chunks = self._check_text(text, chunk=True)
         if profile:
             data = self.profiles.load(profile)
-            model_id = data.get("model_id") or self.models.clone_model
+            model_id = self.models.check_profile_model(data.get("model_id") or self.models.clone_model)
             with self.models.lock:
                 model = self.models.get(model_id)
                 audio, sr = self._run(chunks, lambda c: model.generate_voice_clone(

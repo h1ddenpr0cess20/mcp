@@ -116,7 +116,7 @@ Only one generation runs at a time. Concurrent calls wait their turn.
 
 Each profile is a `<name>.pt` file (the clone prompt) plus a `<name>.meta.json` file. The format is the same as qwen-tts-webui's, so you can point this at that app's `voices/` folder.
 
-A profile remembers which model built it, and `clone_voice` uses that model even if `QWEN_TTS_CLONE_MODEL` has changed since.
+A profile remembers which model built it, and `clone_voice` uses that model even if `QWEN_TTS_CLONE_MODEL` has changed since. That model must be either the configured clone model or one of the official `Qwen/Qwen3-TTS-12Hz-{0.6B,1.7B}-Base` checkpoints; any other model named in a profile is refused rather than downloaded.
 
 Profiles load with PyTorch's restricted unpickler (`weights_only=True`), which refuses anything other than tensors and the clone-prompt class.
 

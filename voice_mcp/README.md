@@ -70,6 +70,8 @@ See [docs/configuration.md](docs/configuration.md) for details, [docs/tools.md](
 
 - **Coming from qwen-tts-webui:** point `VOICE_PROFILE_DIR` at the web UI's `voices/` folder to reuse your saved voices. The `QWEN_TTS_*` variables work the same way, except that the default `speak` model is now the 1.7B CustomVoice model (set `QWEN_TTS_CUSTOM_MODEL` to the 0.6B one to keep the old default).
 - Profiles load with PyTorch's restricted unpickler (`weights_only=True`), so a tampered `.pt` file can't run code. The web UI used an unrestricted load.
+- A profile can only name the configured clone model or an official Qwen3-TTS Base model, so an edited profile can't make the server download and load an arbitrary repository.
+- **Dependency audit:** `qwen-tts` 0.1.1 (the latest release) pins `transformers==4.57.3` and `accelerate==1.12.0`, which have published vulnerabilities, and its `gradio` dependency holds Pillow below 13. The known exploits need a malicious model, config, or checkpoint, or call code this server doesn't use (training, image handling, saving tokenizers). Model IDs aren't tool parameters, so only the models you configure are loaded. Only point the `QWEN_TTS_*_MODEL` variables at repositories you trust. Re-check with `pip-audit` when `qwen-tts` releases a new version.
 - MP3, OGG, and FLAC are written by libsndfile (bundled with `soundfile`), so ffmpeg isn't needed.
 - Text longer than 500 characters is split at sentence boundaries, and the pieces are joined with a short pause. `design_voice` doesn't split text, because every call invents a new voice; design once with `save_as`, then use `clone_voice`.
 - Only clone voices you have permission to use.

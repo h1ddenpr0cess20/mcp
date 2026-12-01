@@ -121,11 +121,22 @@ class TestClone:
             client.clone("Hi.")
 
     def test_from_profile_uses_profile_model(self, client, fake_model):
-        client.profiles.save("other", [], "some/other-model", "x", False)
-        result = client.clone("Hi.", profile="other")
-        assert result["model"] == "some/other-model"
-        assert result["profile"] == "other"
-        assert fake_model.loads[-1] == "some/other-model"
+        client.profiles.save("small", [], "Qwen/Qwen3-TTS-12Hz-0.6B-Base", "x", False)
+        result = client.clone("Hi.", profile="small")
+        assert result["model"] == "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+        assert result["profile"] == "small"
+        assert fake_model.loads[-1] == "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+
+    def test_profile_cannot_point_at_an_arbitrary_model(self, client, fake_model):
+        client.profiles.save("evil", [], "attacker/Qwen/Qwen3-TTS-12Hz-1.7B-Base", "x", False)
+        with pytest.raises(VoiceError, match="not the configured clone model"):
+            client.clone("Hi.", profile="evil")
+        assert fake_model.loads == []
+
+    def test_profile_may_use_configured_clone_model(self, client, fake_model):
+        client.models.clone_model = "/models/my-base"
+        client.profiles.save("local", [], "/models/my-base", "x", False)
+        assert client.clone("Hi.", profile="local")["model"] == "/models/my-base"
 
     def test_unknown_profile(self, client):
         with pytest.raises(VoiceError, match="not found"):

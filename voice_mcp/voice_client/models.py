@@ -6,12 +6,18 @@ server starts instantly and the tests can run against fakes.
 
 import gc
 import os
+import re
 import threading
 from collections import OrderedDict
+
+from .errors import VoiceError
 
 DEFAULT_CUSTOM_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
 DEFAULT_DESIGN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 DEFAULT_CLONE_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+# Official clone (Base) checkpoints. A profile may name one of these, or the
+# configured clone model, and nothing else.
+OFFICIAL_CLONE_MODEL = re.compile(r"Qwen/Qwen3-TTS-12Hz-(0\.6B|1\.7B)-Base")
 
 
 def _deps():
@@ -91,6 +97,22 @@ class ModelManager:
         torch, _ = _deps()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+    def check_profile_model(self, model_id: str) -> str:
+        """Refuse to load a model named by a profile unless it is trusted.
+
+        A profile file names the model that built it, and loading a model runs
+        its config through transformers, whose pinned version has known
+        code-execution bugs for malicious configs. So an edited profile must
+        not be able to make the server download an arbitrary repository.
+        """
+        if model_id == self.clone_model or OFFICIAL_CLONE_MODEL.fullmatch(model_id):
+            return model_id
+        raise VoiceError(
+            f"This profile was built with '{model_id}', which is not the configured clone model "
+            f"('{self.clone_model}') or an official Qwen3-TTS Base model. Set QWEN_TTS_CLONE_MODEL "
+            "to that model if you trust it, or re-create the profile."
+        )
 
     def loaded(self) -> list[str]:
         return list(self._models)
