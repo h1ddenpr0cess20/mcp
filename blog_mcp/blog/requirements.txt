@@ -1,10 +1,10 @@
 starlette>=1.10.0
-uvicorn>=0.54.0
+uvicorn>=0.55.0
 h11>=0.16.0
-anyio>=4.14.2,<5
+anyio>=4.16.0,<5
 python-multipart>=0.0.34
 markdown-it-py>=4.3.0
-python-dotenv>=1.2.3
+python-dotenv>=1.2.4
 pygments>=2.21.0
 mdit-py-plugins>=0.7.0
 linkify-it-py>=2.2.0
