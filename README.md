@@ -148,6 +148,14 @@ Suite of FastMCP servers wrapping the RapidAPI integrations used in the [Tyumi](
 
 **Requirements**: RapidAPI key (`RAPIDAPI_KEY` environment variable or `.env`)
 
+### Tapo MCP (`tapo_mcp/`)
+FastMCP server for discovering and controlling TP-Link Tapo smart lights on the local network. Bulbs are found by broadcast discovery at runtime; nothing about your devices is hardcoded.
+- `list_lights` reports every bulb's state (on/off, brightness, color); `control_light` sets power, brightness, hue/saturation/value, color temperature, or a hex color
+- First-time pairing uses your Tapo account (`TAPO_EMAIL`/`TAPO_PASSWORD` in `.env`); the device session hash is then cached locally so no password is needed afterwards
+- Per-host failure backoff protects against TP-Link auth lockouts; `forget_light` clears a stale session
+
+**Requirements**: python-kasa; Tapo account credentials only for first-time pairing
+
 ## Common Setup
 Each server follows a similar structure:
 ```
