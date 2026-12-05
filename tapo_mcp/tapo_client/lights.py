@@ -65,6 +65,14 @@ def _backoff_note(host: str) -> str | None:
     return None
 
 
+async def _close_quietly(dev) -> None:
+    """Best-effort close of a device connection (frees its aiohttp session)."""
+    try:
+        await dev.disconnect()
+    except Exception:  # noqa: BLE001 - cleanup is best-effort; never mask real errors
+        pass
+
+
 def _hex_to_hsv(hex_color: str) -> tuple[int, int]:
     """Convert "#rrggbb" (or "#rgb") to (hue 0-360, saturation 0-100)."""
     s = hex_color.strip().lstrip("#")
@@ -213,10 +221,15 @@ class TapoClient:
         return sorted(results, key=lambda r: (str(r.get("alias")), str(r.get("host"))))
 
     async def _status(self, host: str, entry: dict) -> dict:
+        dev = None
         try:
-            return _snapshot(await self._connect(host, entry))
+            dev = await self._connect(host, entry)
+            return _snapshot(dev)
         except Exception as exc:  # noqa: BLE001 - per-device errors reported inline
             return {"host": host, "online": False, "error": str(exc)}
+        finally:
+            if dev is not None:
+                await _close_quietly(dev)
 
     async def _discover_hosts(self) -> list[str]:
         kwargs = {"discovery_timeout": int(os.getenv("TAPO_DISCOVER_TIMEOUT", "6"))}
@@ -244,22 +257,34 @@ class TapoClient:
         try:
             dev = await self._connect_once(host, entry, creds)
         except Exception as exc:  # noqa: BLE001 - one retry with password, then give up
-            _note_failure(host)
+            if creds is not None:
+                _note_failure(host)  # wrong-password attempts risk device lockout; back off
             if creds is not None and entry.get("config"):
-                try:  # stored session may be stale (password changed); re-pair once
+                try:  # stored session may be stale (password changed); re-pair once with the password
                     dev = await self._connect_once(host, {}, creds)
                     _note_success(host)
+                    self._remember(host, dev)  # cache the healed session so later calls skip the handshake
                     return dev
                 except Exception:  # noqa: BLE001 - fall through to the original error
                     pass
             if isinstance(exc, TapoError):
                 raise
+            if not entry.get("config") and creds is None:
+                raise TapoError(f"{host}: {UNPAIRED_HINT}") from exc
             raise TapoError(f"{host}: {type(exc).__name__}: {exc}") from exc
         _note_success(host)
         self._remember(host, dev)
         return dev
 
     async def _connect_once(self, host: str, entry: dict, creds: Credentials | None):
+        cfg_dict = entry.get("config")
+        if cfg_dict:
+            # Cached session first - avoids a password handshake on every call.
+            cfg = DeviceConfig.from_dict(cfg_dict)
+            chash = entry.get("credentials_hash") or None
+            if chash:
+                cfg.credentials_hash = chash
+            return await Device.connect(config=cfg)  # connect() updates state
         if creds is not None:
             # First-time pairing: unicast discovery with the account password,
             # exactly like the Tapo app's handshake. The device returns an
@@ -269,21 +294,16 @@ class TapoClient:
                 raise TapoError(f"{host}: no device answered the pairing request")
             await asyncio.wait_for(dev.update(), CONNECT_TIMEOUT + 2)
             return dev
-        cfg_dict = entry.get("config")
-        if cfg_dict:
-            cfg = DeviceConfig.from_dict(cfg_dict)
-        else:
-            # No stored session: Tapo bulbs speak KLAP over HTTP; the library
-            # default assumes legacy Xor on port 9999, which they refuse.
-            cfg = DeviceConfig(
-                host=host,
-                timeout=CONNECT_TIMEOUT,
-                connection_type=DeviceConnectionParameters.from_values("SMART.TAPOBULB", "KLAP", login_version=2),
-            )
-        chash = entry.get("credentials_hash") or None
-        if chash:
-            cfg.credentials_hash = chash
-        return await Device.connect(config=cfg)  # connect() updates state
+        # No stored session and no password: try with Tapo bulb connection params
+        # anyway (KLAP over HTTP; the library default assumes legacy Xor on port
+        # 9999, which these devices refuse). _connect turns the expected auth
+        # failure into a friendly pairing hint.
+        cfg = DeviceConfig(
+            host=host,
+            timeout=CONNECT_TIMEOUT,
+            connection_type=DeviceConnectionParameters.from_values("SMART.TAPOBULB", "KLAP", login_version=2),
+        )
+        return await Device.connect(config=cfg)
 
     async def _control(self, target: str, on, brightness, hue, saturation, value, color_temp, color) -> dict:
         _key_id, entry = self._resolve(target)
@@ -300,11 +320,13 @@ class TapoClient:
             if any(v is not None for v in (brightness, hue, saturation, value, color)):
                 await _apply_level(light, brightness, hue, saturation, value, color)
             await asyncio.wait_for(dev.update(), CONNECT_TIMEOUT + 2)
+            return _snapshot(dev)
         except TapoError:
             raise
         except Exception as exc:  # noqa: BLE001 - command-level failure; the connection itself worked
             raise TapoError(f"{host}: {type(exc).__name__}: {exc}") from exc
-        return _snapshot(dev)
+        finally:
+            await _close_quietly(dev)
 
     def _remember(self, host: str, dev) -> None:
         """Cache the working session hash + config so later calls need no password."""

@@ -221,10 +221,16 @@ def test_forget_unknown_errors(monkeypatch, registry):
 
 
 def test_backoff_after_repeated_failures(monkeypatch, registry):
+    """Backoff only counts failures made while presenting credentials (lockout risk)."""
     monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    monkeypatch.setenv("TAPO_EMAIL", "user@example.com")
+    monkeypatch.setenv("TAPO_PASSWORD", "wrong-password")
     device_cls = MagicMock()
     device_cls.connect = AsyncMock(side_effect=OSError("connection refused"))
     monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+    discover = MagicMock()
+    discover.discover_single = AsyncMock(side_effect=OSError("no device answered"))
+    monkeypatch.setattr("tapo_client.lights.Discover", discover)
 
     registry.upsert("aa:bb", {"host": "192.168.0.20", "credentials_hash": "h", "config": {"host": "192.168.0.20"}})
     client = TapoClient(registry=registry)
@@ -237,3 +243,95 @@ def test_backoff_after_repeated_failures(monkeypatch, registry):
 
     note = _backoff_note("192.168.0.20")
     assert note is not None and "backing off" in note
+
+
+def test_no_backoff_when_no_credentials_presented(monkeypatch, registry):
+    """Repeated failures while unpaired must not trigger backoff: the fix is to set
+    TAPO_EMAIL/TAPO_PASSWORD, and that has to work on the very next call."""
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    device_cls = MagicMock()
+    device_cls.connect = AsyncMock(side_effect=OSError("challenge failed"))
+    monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+
+    registry.upsert("aa:bb", {"host": "192.168.0.20"})  # no config, no credentials_hash
+    client = TapoClient(registry=registry)
+
+    for _ in range(5):
+        results = client.lights()
+        assert results[0]["online"] is False
+        assert "not paired yet" in results[0]["error"]
+
+    from tapo_client.lights import _backoff_note
+
+    assert _backoff_note("192.168.0.20") is None  # unpaired state never backs off
+
+
+def test_unpaired_hint_when_connection_fails_without_auth_material(monkeypatch, registry):
+    """A bulb that demands auth but has no stored session and no password gets the friendly hint."""
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    device_cls = MagicMock()
+    device_cls.connect = AsyncMock(side_effect=OSError("Device response did not match our challenge"))
+    monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+
+    registry.upsert("aa:bb", {"host": "192.168.0.20"})  # no config, no credentials_hash
+    client = TapoClient(registry=registry)
+    results = client.lights()
+    assert results[0]["online"] is False
+    assert "not paired yet" in results[0]["error"]
+    assert "TAPO_EMAIL" in results[0]["error"]
+
+
+def test_stale_session_self_heals_with_password(monkeypatch, registry):
+    """Stored session goes stale (password changed): the password retry re-pairs and caches the new hash."""
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    monkeypatch.setenv("TAPO_EMAIL", "user@example.com")
+    monkeypatch.setenv("TAPO_PASSWORD", "new-password")
+    device_cls = MagicMock()
+    device_cls.connect = AsyncMock(side_effect=OSError("stale session"))  # cached path always fails
+    monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+    fresh = FakeDevice(credentials_hash="fresh-hash")
+    discover = MagicMock()
+
+    async def fake_single(host, **kw):
+        return fresh
+
+    discover.discover_single = fake_single
+    monkeypatch.setattr("tapo_client.lights.Discover", discover)
+
+    registry.upsert("aa:bb", {"host": "192.168.0.20", "credentials_hash": "stale",
+                              "config": {"host": "192.168.0.20"}})
+    client = TapoClient(registry=registry)
+    results = client.lights()
+    assert results[0]["online"] is True
+    stored = registry.load()
+    assert stored[fresh.mac_address]["credentials_hash"] == "fresh-hash"
+
+
+def test_cached_session_preferred_over_password(monkeypatch, registry):
+    """With a working cached session AND credentials set, no handshake happens per call."""
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    monkeypatch.setenv("TAPO_EMAIL", "user@example.com")
+    monkeypatch.setenv("TAPO_PASSWORD", "hunter2")
+    fake = FakeDevice(credentials_hash="abc123")
+    device_cls = MagicMock()
+    device_cls.connect = AsyncMock(return_value=fake)
+    monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+    discover = MagicMock()
+    discover.discover_single = AsyncMock(side_effect=AssertionError("must not pair when cache works"))
+    monkeypatch.setattr("tapo_client.lights.Discover", discover)
+
+    registry.upsert("aa:bb", {"host": "192.168.0.20", "credentials_hash": "abc123",
+                              "config": {"host": "192.168.0.20"}})
+    client = TapoClient(registry=registry)
+    results = client.lights()
+    assert results[0]["online"] is True
+    assert discover.discover_single.await_count == 0
+
+
+def test_connections_are_closed_after_use(monkeypatch, registry):
+    """Every connected device gets disconnected (frees its aiohttp session)."""
+    client, fake = _client_with_light(monkeypatch, registry)
+    client.lights()
+    assert fake.disconnect.await_count == 1
+    client.control("office", on=True)
+    assert fake.disconnect.await_count == 2

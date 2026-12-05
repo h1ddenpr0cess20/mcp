@@ -45,3 +45,4 @@ class FakeDevice:
         self.config = FakeConfig(host)
         self.light = light if light is not None else FakeLight()
         self.update = AsyncMock(return_value=None)
+        self.disconnect = AsyncMock(return_value=None)
