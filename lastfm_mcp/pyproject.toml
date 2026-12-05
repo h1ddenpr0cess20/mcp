@@ -6,7 +6,7 @@ requires-python = ">=3.9"
 dependencies = [
     "fastmcp>=4.1.8",
     "requests>=2.34.2",
-    "python-dotenv>=1.2.3"
+    "python-dotenv>=1.2.4"
 ]
 
 [tool.pytest.ini_options]
@@ -47,16 +47,16 @@ lastfm-demo = "demo_lastfm:main"
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=9.1.1",
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-mock>=3.17.0",
-    "black>=26.5.1",
+    "black>=26.10.1",
     "isort>=9.0.2",
     "flake8>=7.4.1",
-    "mypy>=2.3.1",
+    "mypy>=2.4.1",
 ]
 test = [
-    "pytest>=9.1.1",
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-mock>=3.17.0",
 ]
