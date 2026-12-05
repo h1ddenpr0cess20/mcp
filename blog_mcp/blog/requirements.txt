@@ -1,5 +1,5 @@
 starlette>=1.10.0
-uvicorn>=0.54.0
+uvicorn>=0.55.0
 h11>=0.16.0
 anyio>=4.14.2,<5
 python-multipart>=0.0.34

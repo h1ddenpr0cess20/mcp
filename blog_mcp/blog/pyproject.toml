@@ -5,7 +5,7 @@ description = "A private blog with an in-browser editor, a JSON API, and passwor
 requires-python = ">=3.11"
 dependencies = [
     "starlette>=1.10.0",
-    "uvicorn>=0.54.0",
+    "uvicorn>=0.55.0",
     "h11>=0.16.0",
     "anyio>=4.14.2,<5",
     "python-multipart>=0.0.34",
