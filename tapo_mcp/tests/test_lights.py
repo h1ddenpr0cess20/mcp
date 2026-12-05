@@ -4,6 +4,7 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from kasa import AuthenticationError
 
 from tapo_client.lights import TapoClient, TapoError, _hex_to_hsv
 from tests.tapo_helpers import FakeDevice, FakeLight
@@ -167,14 +168,27 @@ def test_hex_color_sets_hue_and_saturation(monkeypatch, registry):
     assert len(hsv_calls) == 1
 
 
-def test_brightness_only_keeps_color(monkeypatch, registry):
+def test_brightness_only_uses_brightness_setter(monkeypatch, registry):
     light = FakeLight(hsv=(200, 90, 40))
     client, fake = _client_with_light(monkeypatch, registry, light=light)
     client.control("office", brightness=75)
-    hsv_calls = [c for c in fake.light.calls if c[0] == "set_hsv"]
-    assert len(hsv_calls) == 1
-    _, h, s, v = hsv_calls[0]
-    assert (h, s) == (200, 90) and v == 75
+    assert ("set_brightness", 75) in fake.light.calls
+    assert not [c for c in fake.light.calls if c[0] == "set_hsv"]
+
+
+def test_color_temp_then_brightness_does_not_rewrite_hsv(monkeypatch, registry):
+    client, fake = _client_with_light(monkeypatch, registry)
+    client.control("office", color_temp=2700, brightness=50)
+    assert [c[0] for c in fake.light.calls] == ["set_color_temp", "set_brightness"]
+
+
+@pytest.mark.parametrize("kw", [{"brightness": 101}, {"brightness": -1}, {"hue": 361}, {"saturation": 200},
+                                {"color_temp": 5}, {"value": "high"}])
+def test_out_of_range_values_rejected(monkeypatch, registry, kw):
+    client, fake = _client_with_light(monkeypatch, registry)
+    with pytest.raises(TapoError):
+        client.control("office", **kw)
+    assert fake.light.calls == []
 
 
 def test_white_only_rejects_color(monkeypatch, registry):
@@ -200,14 +214,16 @@ def test_ambiguous_target_errors(monkeypatch, registry):
         client.control("twin")
 
 
-def test_forget_removes_all_matches(monkeypatch, registry):
+def test_forget_refuses_ambiguous_target(monkeypatch, registry):
     monkeypatch.setenv("TAPO_REGISTRY", registry.path)
     registry.upsert("aa:bb", {"host": "192.168.0.20", "alias": "Twin"})
     registry.upsert("cc:dd", {"host": "192.168.0.21", "alias": "Twin"})
     client = TapoClient(registry=registry)
-    forgotten = client.forget("twin")
-    assert sorted(forgotten) == ["Twin"]
-    assert registry.load() == {}
+    with pytest.raises(TapoError, match="Multiple lights"):
+        client.forget("twin")
+    assert len(registry.load()) == 2
+    assert client.forget("192.168.0.21") == ["Twin"]
+    assert list(registry.load()) == ["aa:bb"]
 
 
 def test_forget_unknown_errors(monkeypatch, registry):
@@ -226,10 +242,10 @@ def test_backoff_after_repeated_failures(monkeypatch, registry):
     monkeypatch.setenv("TAPO_EMAIL", "user@example.com")
     monkeypatch.setenv("TAPO_PASSWORD", "wrong-password")
     device_cls = MagicMock()
-    device_cls.connect = AsyncMock(side_effect=OSError("connection refused"))
+    device_cls.connect = AsyncMock(side_effect=AuthenticationError("bad credentials"))
     monkeypatch.setattr("tapo_client.lights.Device", device_cls)
     discover = MagicMock()
-    discover.discover_single = AsyncMock(side_effect=OSError("no device answered"))
+    discover.discover_single = AsyncMock(side_effect=AuthenticationError("bad credentials"))
     monkeypatch.setattr("tapo_client.lights.Discover", discover)
 
     registry.upsert("aa:bb", {"host": "192.168.0.20", "credentials_hash": "h", "config": {"host": "192.168.0.20"}})
@@ -335,3 +351,50 @@ def test_connections_are_closed_after_use(monkeypatch, registry):
     assert fake.disconnect.await_count == 1
     client.control("office", on=True)
     assert fake.disconnect.await_count == 2
+
+
+def test_offline_device_does_not_trigger_backoff(monkeypatch, registry):
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    monkeypatch.setenv("TAPO_EMAIL", "user@example.com")
+    monkeypatch.setenv("TAPO_PASSWORD", "hunter2")
+    device_cls = MagicMock()
+    device_cls.connect = AsyncMock(side_effect=OSError("connection refused"))
+    monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+    discover = MagicMock()
+    discover.discover_single = AsyncMock(side_effect=OSError("no route"))
+    monkeypatch.setattr("tapo_client.lights.Discover", discover)
+    registry.upsert("aa:bb", {"host": "192.168.0.77", "config": {"host": "192.168.0.77"}})
+    client = TapoClient(registry=registry)
+    for _ in range(4):
+        client.lights()
+
+    from tapo_client.lights import _backoff_note
+
+    assert _backoff_note("192.168.0.77") is None
+
+
+def test_pairing_update_failure_closes_device(monkeypatch, registry):
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    monkeypatch.setenv("TAPO_EMAIL", "user@example.com")
+    monkeypatch.setenv("TAPO_PASSWORD", "hunter2")
+    fake = FakeDevice()
+    fake.update = AsyncMock(side_effect=OSError("boom"))
+    discover = MagicMock()
+    discover.discover_single = AsyncMock(return_value=fake)
+    monkeypatch.setattr("tapo_client.lights.Discover", discover)
+    registry.upsert("aa:bb", {"host": "192.168.0.20"})
+    TapoClient(registry=registry).lights()
+    assert fake.disconnect.await_count >= 1
+
+
+def test_discovered_devices_are_closed(monkeypatch, registry):
+    monkeypatch.setenv("TAPO_REGISTRY", registry.path)
+    found = FakeDevice(host="192.168.0.30")
+    discover = MagicMock()
+    discover.discover = AsyncMock(return_value={"192.168.0.30": found})
+    monkeypatch.setattr("tapo_client.lights.Discover", discover)
+    device_cls = MagicMock()
+    device_cls.connect = AsyncMock(side_effect=OSError("offline"))
+    monkeypatch.setattr("tapo_client.lights.Device", device_cls)
+    TapoClient(registry=registry).lights(rescan=True)
+    assert found.disconnect.await_count >= 1

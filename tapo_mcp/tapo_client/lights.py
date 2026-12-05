@@ -14,10 +14,11 @@ DeviceConnectionParameters ("SMART.TAPOBULB", "KLAP", login_version=2).
 import asyncio
 import colorsys
 import os
+import logging
 import time
 import warnings
 
-from kasa import (Credentials, Device, DeviceConfig,
+from kasa import (AuthenticationError, Credentials, Device, DeviceConfig,
                   DeviceConnectionParameters, Discover)
 
 from .registry import Registry
@@ -26,6 +27,8 @@ from .registry import Registry
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 CONNECT_TIMEOUT = 4
+
+log = logging.getLogger(__name__)
 
 UNPAIRED_HINT = ("not paired yet - set TAPO_EMAIL and TAPO_PASSWORD in .env "
                  "(your Tapo account login), then call list_lights(rescan=true)")
@@ -71,6 +74,21 @@ async def _close_quietly(dev) -> None:
         await dev.disconnect()
     except Exception:  # noqa: BLE001 - cleanup is best-effort; never mask real errors
         pass
+
+
+def _check_range(name: str, val, lo: int, hi: int) -> None:
+    if val is None:
+        return
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not lo <= val <= hi:
+        raise TapoError(f"{name} must be a number between {lo} and {hi}, got {val!r}")
+
+
+def _validate(brightness, hue, saturation, value, color_temp) -> None:
+    _check_range("brightness", brightness, 0, 100)
+    _check_range("hue", hue, 0, 360)
+    _check_range("saturation", saturation, 0, 100)
+    _check_range("value", value, 0, 100)
+    _check_range("color_temp", color_temp, 1000, 12000)
 
 
 def _hex_to_hsv(hex_color: str) -> tuple[int, int]:
@@ -125,42 +143,35 @@ def _snapshot(dev) -> dict:
 
 
 async def _apply_level(light, brightness, hue, saturation, value, color) -> None:
-    """Merge requested level changes into the bulb's current HSV and apply once."""
+    """Apply requested level/color changes; color changes merge into the current HSV."""
+    wants_color = hue is not None or saturation is not None or color is not None
+    level = value if value is not None else brightness
+
+    if not wants_color:
+        # Luminance only: use the bulb's brightness setter so a color-temp or
+        # current-color state is preserved (never rewrite stale HSV).
+        setter = getattr(light, "set_brightness", None)
+        if not callable(setter):
+            raise TapoError("This light does not support brightness control")
+        await setter(int(level))
+        return
+
     try:
         cur = getattr(light, "hsv", None)
     except Exception:  # noqa: BLE001 - white-only bulbs may not expose hsv
         cur = None
-    have_hsv = False
-    h = s = v = None
-    if cur is not None:
-        try:
-            h, s, v = cur  # HSV namedtuple
-            have_hsv = True
-        except (TypeError, ValueError):
-            pass
+    try:
+        h, s, v = cur  # HSV namedtuple
+    except (TypeError, ValueError):
+        raise TapoError("This light does not support color; use brightness or color_temp instead") from None
 
     ch = cs = None
     if color is not None:
         ch, cs = _hex_to_hsv(color)
-
-    new_v = value if value is not None else (brightness if brightness is not None else v)
-
-    if hue is not None or saturation is not None or color is not None:
-        if not have_hsv:
-            raise TapoError("This light does not support color; use brightness or color_temp instead")
-        new_h = hue if hue is not None else (ch if ch is not None else h)
-        new_s = saturation if saturation is not None else (cs if cs is not None else s)
-        await light.set_hsv(new_h, new_s, new_v)
-        return
-
-    # Luminance only: keep the current color, change just the level.
-    setter = getattr(light, "set_brightness", None)
-    if have_hsv:
-        await light.set_hsv(h, s, int(new_v))
-    elif callable(setter):
-        await setter(int(new_v))
-    else:
-        raise TapoError("This light does not support brightness control")
+    new_h = hue if hue is not None else (ch if ch is not None else h)
+    new_s = saturation if saturation is not None else (cs if cs is not None else s)
+    new_v = level if level is not None else v
+    await light.set_hsv(int(new_h), int(new_s), int(new_v))
 
 
 class TapoClient:
@@ -183,14 +194,15 @@ class TapoClient:
 
     def forget(self, target: str) -> list[str]:
         """Drop registry entries matching target (alias or host); returns what was removed."""
-        matches = self._registry.find(target)
-        if not matches:
-            raise TapoError(f"No light matching {target!r} in the registry")
-        forgotten = []
-        for key_id, entry in matches:
-            self._registry.remove(key_id)
-            forgotten.append(str(entry.get("alias") or entry.get("host") or key_id))
-        return sorted(set(forgotten))
+        try:
+            key_id, entry = self._resolve(target)
+        except TapoError as exc:
+            if str(exc).startswith("Multiple"):
+                raise TapoError(str(exc).replace("Use the host/IP to disambiguate.",
+                                                 "Use the exact host/IP to forget one.")) from None
+            raise TapoError(f"No light matching {target!r} in the registry") from None
+        self._registry.remove(key_id)
+        return [str(entry.get("alias") or entry.get("host") or key_id)]
 
     # -- internals ---------------------------------------------------------
 
@@ -218,7 +230,7 @@ class TapoClient:
                 results.append({"host": host, "online": False, "error": f"{type(outcome).__name__}: {outcome}"})
             else:
                 results.append(outcome)
-        return sorted(results, key=lambda r: (str(r.get("alias")), str(r.get("host"))))
+        return sorted(results, key=lambda r: (str(r.get("alias") or "~"), str(r.get("host"))))
 
     async def _status(self, host: str, entry: dict) -> dict:
         dev = None
@@ -238,7 +250,8 @@ class TapoClient:
             kwargs["target"] = target
         try:
             found = await Discover.discover(**kwargs)
-        except Exception:  # noqa: BLE001 - discovery timeouts shouldn't kill the call
+        except Exception as exc:  # noqa: BLE001 - discovery timeouts shouldn't kill the call
+            log.warning("Tapo discovery failed: %s: %s", type(exc).__name__, exc)
             return []
         hosts = []
         items = list(found.values()) if isinstance(found, dict) else list(found or [])
@@ -246,6 +259,8 @@ class TapoClient:
             host = getattr(item, "host", None) or (item if isinstance(item, str) else None)
             if host and host not in hosts:
                 hosts.append(host)
+            if not isinstance(item, str):
+                await _close_quietly(item)  # discovery hands back open devices; free their sessions
         return hosts
 
     async def _connect(self, host: str, entry: dict):
@@ -257,23 +272,31 @@ class TapoClient:
         try:
             dev = await self._connect_once(host, entry, creds)
         except Exception as exc:  # noqa: BLE001 - one retry with password, then give up
-            if creds is not None:
-                _note_failure(host)  # wrong-password attempts risk device lockout; back off
+            # Only auth failures risk a device lockout; an offline bulb must not trigger backoff.
+            if creds is not None and isinstance(exc, AuthenticationError):
+                _note_failure(host)
             if creds is not None and entry.get("config"):
                 try:  # stored session may be stale (password changed); re-pair once with the password
                     dev = await self._connect_once(host, {}, creds)
-                    _note_success(host)
-                    self._remember(host, dev)  # cache the healed session so later calls skip the handshake
-                    return dev
-                except Exception:  # noqa: BLE001 - fall through to the original error
-                    pass
+                except Exception as retry_exc:  # noqa: BLE001 - fall through to the original error
+                    log.debug("Re-pair of %s failed: %s", host, retry_exc)
+                else:
+                    return await self._finish_connect(host, dev)
             if isinstance(exc, TapoError):
                 raise
             if not entry.get("config") and creds is None:
                 raise TapoError(f"{host}: {UNPAIRED_HINT}") from exc
             raise TapoError(f"{host}: {type(exc).__name__}: {exc}") from exc
-        _note_success(host)
-        self._remember(host, dev)
+        return await self._finish_connect(host, dev)
+
+    async def _finish_connect(self, host: str, dev):
+        """Record success and cache the session; never leak the device if that fails."""
+        try:
+            _note_success(host)
+            self._remember(host, dev)  # cache the healed/new session so later calls skip the handshake
+        except BaseException:
+            await _close_quietly(dev)
+            raise
         return dev
 
     async def _connect_once(self, host: str, entry: dict, creds: Credentials | None):
@@ -292,7 +315,11 @@ class TapoClient:
             dev = await Discover.discover_single(host, discovery_timeout=CONNECT_TIMEOUT, credentials=creds)
             if dev is None:
                 raise TapoError(f"{host}: no device answered the pairing request")
-            await asyncio.wait_for(dev.update(), CONNECT_TIMEOUT + 2)
+            try:
+                await asyncio.wait_for(dev.update(), CONNECT_TIMEOUT + 2)
+            except BaseException:
+                await _close_quietly(dev)
+                raise
             return dev
         # No stored session and no password: try with Tapo bulb connection params
         # anyway (KLAP over HTTP; the library default assumes legacy Xor on port
@@ -306,10 +333,12 @@ class TapoClient:
         return await Device.connect(config=cfg)
 
     async def _control(self, target: str, on, brightness, hue, saturation, value, color_temp, color) -> dict:
+        _validate(brightness, hue, saturation, value, color_temp)
         _key_id, entry = self._resolve(target)
         host = str(entry.get("host") or "").strip()
         if not host:
-            raise TapoError(f"Registry entry for {target!r} has no host; run forget_light then list_lights(rescan=true)")
+            raise TapoError(f"Registry entry for {target!r} has no host; "
+                            "run forget_light then list_lights(rescan=true)")
         dev = await self._connect(host, entry)
         light = getattr(dev, "light", None) or dev
         try:
@@ -338,6 +367,10 @@ class TapoClient:
             "alias": getattr(dev, "alias", None) or "",
             "model": getattr(dev, "model", None) or "",
         }
+        with self._registry.lock:
+            self._remember_locked(key_id, entry)
+
+    def _remember_locked(self, key_id: str, entry: dict) -> None:
         keys = self._registry.load()
         old = keys.get(key_id)
         if isinstance(old, dict) and (old.get("credentials_hash"), old.get("host"), old.get("alias")) == \

@@ -12,7 +12,7 @@ server package. The path is resolved on every access so tests can redirect it.
 
 import json
 import os
-import stat
+import threading
 
 DEFAULT_FILENAME = "tapo_registry.json"
 
@@ -35,6 +35,7 @@ class Registry:
 
     def __init__(self, path: str | None = None):
         self._path = path
+        self.lock = threading.RLock()  # serialize load-modify-save across tool threads
 
     @property
     def path(self) -> str:
@@ -52,33 +53,41 @@ class Registry:
         path = self.path
         parent = os.path.dirname(path) or "."
         os.makedirs(parent, exist_ok=True)
-        tmp = path + ".tmp"
-        with open(tmp, "w") as f:
+        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+        # Create with 0600 from the start - this is session material.
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
             json.dump(keys, f, indent=2, sort_keys=True)
-        os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)  # 0600 - session material
         os.replace(tmp, path)
 
     def upsert(self, key_id: str, entry: dict) -> None:
-        keys = self.load()
-        keys[key_id] = entry
-        self.save(keys)
+        with self.lock:
+            keys = self.load()
+            keys[key_id] = entry
+            self.save(keys)
 
     def remove(self, key_id: str) -> bool:
-        keys = self.load()
-        if key_id not in keys:
-            return False
-        del keys[key_id]
-        self.save(keys)
-        return True
+        with self.lock:
+            keys = self.load()
+            if key_id not in keys:
+                return False
+            del keys[key_id]
+            self.save(keys)
+            return True
 
     def find(self, target: str) -> list[tuple[str, dict]]:
-        """Entries whose key id, alias, or host contains target (case-insensitive substring)."""
+        """Entries matching target (case-insensitive): exact key id/alias/host matches win,
+        otherwise fall back to substring matches."""
         t = target.strip().lower()
-        out = []
+        if not t:
+            return []
+        exact, partial = [], []
         for key_id, entry in self.load().items():
             if not isinstance(entry, dict):
                 continue
             names = [key_id.lower(), str(entry.get("alias") or "").lower(), str(entry.get("host") or "").lower()]
-            if any(t and t in name for name in names):
-                out.append((key_id, entry))
-        return sorted(out, key=lambda pair: pair[0])
+            if t in names:
+                exact.append((key_id, entry))
+            elif any(t in name for name in names):
+                partial.append((key_id, entry))
+        return sorted(exact or partial, key=lambda pair: pair[0])

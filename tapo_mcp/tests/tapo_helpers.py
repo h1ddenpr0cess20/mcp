@@ -16,6 +16,10 @@ class FakeLight:
         self.calls.append(("set_state", state))
         self.is_on = state
 
+    async def set_brightness(self, brightness: int):
+        self.calls.append(("set_brightness", brightness))
+        self.brightness = brightness
+
     async def set_hsv(self, hue, saturation, value):
         self.calls.append(("set_hsv", hue, saturation, value))
         self.hsv = (hue, saturation, value)

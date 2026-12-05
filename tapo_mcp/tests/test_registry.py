@@ -13,8 +13,10 @@ def test_roundtrip(registry):
 
 def test_remove(registry):
     registry.upsert("AA:BB", {"host": "h1"})
-    assert registry.remove("AA:BB") is True
-    assert registry.remove("AA:BB") is False
+    first = registry.remove("AA:BB")
+    second = registry.remove("AA:BB")
+    assert first is True
+    assert second is False
     assert registry.load() == {}
 
 
@@ -29,6 +31,14 @@ def test_find_supports_substring_matching(registry):
     registry.upsert("aa:bb", {"host": "192.168.0.20", "alias": "Office Light"})
     for target in ("office", "OFFICE", "light", "192.168.0", ".20"):
         assert len(registry.find(target)) == 1, target
+
+
+def test_find_exact_match_wins_over_substring(registry):
+    registry.upsert("aa", {"host": "192.168.0.2", "alias": "Office"})
+    registry.upsert("bb", {"host": "192.168.0.20", "alias": "Office Light"})
+    assert [k for k, _ in registry.find("office")] == ["aa"]
+    assert [k for k, _ in registry.find("192.168.0.2")] == ["aa"]
+    assert len(registry.find("office l")) == 1
 
 
 def test_find_returns_sorted_by_key_id(registry):
