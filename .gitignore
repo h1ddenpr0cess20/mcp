@@ -126,3 +126,6 @@ plans/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Tapo MCP cached device sessions (per-user, holds session material)
+tapo_mcp/tapo_registry.json
