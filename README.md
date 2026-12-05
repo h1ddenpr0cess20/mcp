@@ -23,6 +23,13 @@ FastMCP server for scraping and structuring content from Grokipedia pages.
 - Web scraping using BeautifulSoup
 - Clean separation between scraping logic and MCP server
 
+### Wikipedia MCP (`wikipedia_mcp/`)
+FastMCP server for Wikipedia in any language edition and Wikimedia Commons, using the official MediaWiki API. Companion to the Grokipedia MCP. No API key required.
+- Search, article summaries (with main image), and full articles split into sections, with an outline and per-section fetching
+- Every language edition, plus the same article across languages
+- Wikimedia Commons search for images, SVG drawings, audio, and video, with license, author, and attribution details
+- Retries on Wikimedia rate limits using `Retry-After`
+
 ### Yahoo Finance MCP (`yfinance_mcp/`)
 FastMCP server exposing Yahoo Finance data as MCP tools. No API key required.
 - Real-time quotes, market summary, market status
@@ -125,6 +132,16 @@ FastMCP server for controlling Amazon Fire TV devices via ADB over WiFi.
 - Auto-discovers Fire TV on the network if no IP is configured
 
 **Requirements**: `adb` and `openssl` on PATH, ADB debugging enabled on Fire TV
+
+### Voice MCP (`voice_mcp/`)
+FastMCP server for local text-to-speech with Qwen3-TTS, reworked from [qwen-tts-webui](https://github.com/h1ddenpr0cess20/qwen-tts-webui). Runs fully on your machine.
+- Preset speakers with delivery directions ("whisper", "excited")
+- Voice design: create a new voice from a text description, and save it for reuse
+- Voice cloning from a short clip, with saved voice profiles (compatible with qwen-tts-webui's)
+- Long text split at sentence boundaries; WAV, MP3, FLAC, or OGG output served over local HTTP
+- Lazy model loading with an LRU cache, plus a tool to free VRAM for other local models
+
+**Requirements**: PyTorch; an NVIDIA GPU is strongly recommended (Apple Silicon and CPU work, slowly)
 
 ### RapidAPI MCP (`rapidapi_mcp/`)
 Suite of FastMCP servers wrapping the RapidAPI integrations used in the [Tyumi](http://github.com/h1ddenpr0cess20/Tyumi) project. Each domain (jobs, finance, food, entertainment, social, real estate, news, search) runs as a separate FastMCP instance.

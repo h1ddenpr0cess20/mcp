@@ -1,0 +1,36 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 12103,
+    "ns": 0,
+    "title": "Golden Gate Bridge",
+    "thumbnail": {
+     "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/960px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+     "width": 640,
+     "height": 400
+    },
+    "original": {
+     "source": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+     "width": 5388,
+     "height": 3368
+    },
+    "pageimage": "Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "extract": "The San Francisco Golden Gate Bridge is a suspension bridge spanning the Golden Gate, the one-mile-wide (1.6 km) strait connecting San Francisco Bay and the Pacific Ocean in California, United States. The structure links San Francisco—the northern tip of the San Francisco Peninsula—to Marin County, carrying both U.S. Route 101 and California State Route 1 across the strait. It also carries pedestrian and bicycle traffic, and is designated as part of U.S. Bicycle Route 95. Recognized by the American Society of Civil Engineers as one of the Wonders of the Modern World, the bridge is one of the most internationally recognized symbols of San Francisco and California.\nThe idea of a fixed link between San Francisco and Marin had gained increasing popularity during the late 19th century, but it was not until the early 20th century that such a link became feasible. Joseph Strauss served as chief engineer for the project, with Leon Moisseiff, Irving Morrow and Charles Ellis making significant contributions to its design. The bridge opened to the public on May 27, 1937, and has undergone various retrofits and other improvement projects in the decades since.\nThe Golden Gate Bridge is described in Frommer's travel guide as \"possibly the most beautiful, certainly the most photographed, bridge in the world\". At the time of its opening in 1937, it was both the longest and the tallest suspension bridge in the world, titles it held until it was overtaken by the 1964 Verrazzano–Narrows Bridge and the 1998 Akashi Kaikyo Bridge, respectively. Its main span is 4,200 feet (1,280 m) and its total height is 746 feet (227 m).\n\n",
+    "description": "Bridge in the San Francisco Bay Area",
+    "descriptionsource": "local",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "pagelanguagehtmlcode": "en",
+    "pagelanguagedir": "ltr",
+    "touched": "2026-12-01T20:51:24Z",
+    "lastrevid": 1388729231,
+    "length": 140822,
+    "fullurl": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+    "editurl": "https://en.wikipedia.org/w/index.php?title=Golden_Gate_Bridge&action=edit",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge"
+   }
+  ]
+ }
+}

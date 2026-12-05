@@ -1,0 +1,140 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 1006898,
+    "ns": 6,
+    "title": "File:SF Golden Gate Bridge splash CA.jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 1512059,
+      "width": 1606,
+      "height": 3024,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/SF_Golden_Gate_Bridge_splash_CA.jpg/1280px-SF_Golden_Gate_Bridge_splash_CA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 1280,
+      "thumbheight": 2410,
+      "responsiveUrls": {
+       "2": "https://upload.wikimedia.org/wikipedia/commons/d/de/SF_Golden_Gate_Bridge_splash_CA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      },
+      "thumbattribs": {
+       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/SF_Golden_Gate_Bridge_splash_CA.jpg/1280px-SF_Golden_Gate_Bridge_splash_CA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "decoding": "async",
+       "loading": "lazy",
+       "width": 1280,
+       "height": 2410,
+       "srcset": "https://upload.wikimedia.org/wikipedia/commons/d/de/SF_Golden_Gate_Bridge_splash_CA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled 2x"
+      },
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/SF_Golden_Gate_Bridge_splash_CA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:SF_Golden_Gate_Bridge_splash_CA.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/1006898",
+      "extmetadata": {
+       "DateTime": {
+        "value": "2006-07-31 20:56:36",
+        "source": "mediawiki-metadata",
+        "hidden": ""
+       },
+       "ObjectName": {
+        "value": "SF Golden Gate Bridge splash CA",
+        "source": "mediawiki-metadata"
+       },
+       "CommonsMetadataExtension": {
+        "value": 1.2,
+        "source": "extension",
+        "hidden": ""
+       },
+       "Categories": {
+        "value": "Golden Gate Bridge from Fort Point|Golden Gate Bridge in fog|Featured pictures of the Golden Gate Bridge|Splashing water waves|Featured pictures by User:Dschwen|Files with coordinates missing SDC location of creation|United States photographs taken on 2006-06-11|Files by User:Dschwen",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "Assessments": {
+        "value": "featured|potd|poty",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "GPSLatitude": {
+        "value": "37.810972",
+        "source": "commons-desc-page"
+       },
+       "GPSLongitude": {
+        "value": "-122.476806",
+        "source": "commons-desc-page"
+       },
+       "GPSMapDatum": {
+        "value": "WGS-84",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "ImageDescription": {
+        "value": "The Golden Gate Bridge as seen from Fort Point on a foggy day.",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2006-06-11",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Dschwen\" title=\"User:Dschwen\">Daniel Schwen</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 2.5",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "UsageTerms": {
+        "value": "Creative Commons Attribution-Share Alike 2.5",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/2.5",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "True",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "License": {
+        "value": "cc-by-sa-2.5",
+        "source": "commons-templates",
+        "hidden": ""
+       }
+      },
+      "mime": "image/jpeg"
+     }
+    ],
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:Golden Gate Bridge from Fort Point"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Golden Gate Bridge in fog"
+     },
+     {
+      "ns": 14,
+      "title": "Category:Splashing water waves"
+     }
+    ]
+   }
+  ]
+ }
+}

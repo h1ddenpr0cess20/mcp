@@ -1,0 +1,32 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "sroffset": 2,
+  "continue": "-||"
+ },
+ "query": {
+  "searchinfo": {
+   "totalhits": 15011
+  },
+  "search": [
+   {
+    "ns": 0,
+    "title": "Schwarzwald",
+    "pageid": 4595,
+    "size": 97924,
+    "wordcount": 9023,
+    "snippet": "f1 Der <span class=\"searchmatch\">Schwarzwald</span> ist mit bis zu 1493 m ü. NHN und über 6000 Quadratkilometern Fläche Deutschlands höchstes und größtes zusammenhängendes Mittelgebirge",
+    "timestamp": "2026-10-06T15:48:51Z"
+   },
+   {
+    "ns": 0,
+    "title": "Schwarzwald (Begriffsklärung)",
+    "pageid": 2454644,
+    "size": 1700,
+    "wordcount": 183,
+    "snippet": "<span class=\"searchmatch\">Schwarzwald</span> steht für: <span class=\"searchmatch\">Schwarzwald</span>, Mittelgebirge in Baden-Württemberg den Nationalpark <span class=\"searchmatch\">Schwarzwald</span> das Biosphärengebiet <span class=\"searchmatch\">Schwarzwald</span> <span class=\"searchmatch\">Schwarzwald</span> (Frankenblick)",
+    "timestamp": "2026-11-21T18:12:07Z"
+   }
+  ]
+ }
+}

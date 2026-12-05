@@ -1,0 +1,38 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "normalized": [
+   {
+    "fromencoded": false,
+    "from": "python language",
+    "to": "Python language"
+   }
+  ],
+  "redirects": [
+   {
+    "from": "Python language",
+    "to": "Python (programming language)"
+   }
+  ],
+  "pages": [
+   {
+    "pageid": 23862,
+    "ns": 0,
+    "title": "Python (programming language)",
+    "extract": "Python is a high-level, general-purpose programming language that emphasizes code readability, simplicity, and ease-of-writing with the use of significant indentation, an extensive (\"batteries-included\") standard library, and garbage collection. Python supports multiple programming paradigms but with an emphasis on object-oriented programming and dynamic typing.\nGuido van Rossum began working on P\n\n\n== History ==\n\nPython was conceived in the late 1980s by Guido van Rossum at Centrum Wiskunde & Informatica (CWI) in the Netherlands. It was designed as a successor\n\n\n== Design philosophy and features ==\nPython is a multi-paradigm programming language. Object-oriented programming and structured programming are fully supported, and many of their feature\n\n\n=== Enhancement Proposals ===\nPython Enhancement Proposals are a design document for either providing information to the Python community, or proposal for new feature in Python. PE\n\n\n== Syntax and semantics ==\n\nPython is meant to be an easily readable language. Its formatting is visually uncluttered and often uses English keywords where other languages use p\n\n\n=== Indentation ===\n\nPython uses whitespace indentation, rather than curly brackets or keywords, to delimit blocks. An increase in indentation comes after certain stateme\n\n\n=== Statements ===\nThe with statement, which encloses a code block within a context manager, allowing resource-acquisition-is-initialization (RAII)-like behavior and rep\n\n\n=== Expressions ===\nPython has a type of expression called a list comprehension, and a more general expression called a generator expression.\nAnonymous functions are impl\n\n\n=== Typing ===\n\nPython uses duck typing, and it has typed objects but untyped variable names. Type constraints are not checked at definition time; rather, operations\n\n\n=== Arithmetic operations ===\nPython includes conventional symbols for arithmetic operators (+, -, *, /), the floor-division operator //, and the modulo operator %. (With the modul\n\n\n=== Function syntax ===\nFunctions are created in Python by using the def keyword. A function is defined similarly to how it is called, by first providing the function name an\n\n\n== Code examples ==\n\"Hello, World!\" program:\n\nProgram to calculate the factorial of a non-negative integer:\n\n\n== Libraries ==\nPython's large standard library is commonly cited as one of its greatest strengths. For Internet-facing applications, many standard formats and protoc\n\n\n== Development environments ==\n\nPython implementations (including CPython) include a read–eval–print loop (REPL); this permits the environment to function as a command line interpre\n\n\n== Implementations ==\n\n\n=== Reference implementation ===\nCPython is the reference implementation of Python. This implementation is written in C, meaning the C11 standard si\n\n\n=== Other implementations ===\nAll alternative implementations have at least slightly different semantics. For example, an alternative may include unordered dictionaries, in contras\n\n\n=== Unsupported implementations ===\nStackless Python is a significant fork of CPython that implements microthreads. This implementation uses the call stack differently, thus allowing mas\n\n\n=== Transpilers to other languages ===\nThere are several compilers/transpilers to high-level object languages; the source language is unrestricted Python, a subset of Python, or a language \n\n\n=== Performance ===\nA performance comparison among various Python implementations, using a non-numerical (combinatorial) workload, was presented at EuroSciPy '13. In addi\n\n\n== Language development ==\nPython's development is conducted mostly through the Python Enhancement Proposal (PEP) process; this process is the primary mechanism for proposing ma\n\n\n== Naming ==\nPython's name is inspired by the British comedy group Monty Python, whom Python creator Guido van Rossum enjoyed while developing the language. Monty \n\n\n== Languages influenced by Python ==\nCobra has an Acknowledgements document that lists Python first among influencing languages.\nECMAScript and JavaScript borrowed iterators and generator\n\n\n== See also ==\n\nList of machine learning and deep learning software for Python\nList of Python programming books\nCPython\nCython\nGoogle Colab –  zero setup online IDE \n\n\n== Notes ==\n\n\n== References ==\n\n\n=== Citations ===\n\n\n=== Sources ===\n\"Python for Artificial Intelligence\". Python Wiki. 19 July 2012. Archived from the original on 1 November 2012. Retrieved 3 December\n\n\n== Further reading ==\nDowney, Allen (July 2024). Think Python: How to Think Like a Computer Scientist (3rd ed.). O'Reilly Media. ISBN 978-1-0981-5543-8.\nSummerfield, Mark (\n\n\n== External links ==\n\nOfficial website \nPython documentation\nThe Python Tutorial\nCultRepo (28 August 2025). The Story of Python and how it took over the world | Python: Th",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "pagelanguagehtmlcode": "en",
+    "pagelanguagedir": "ltr",
+    "touched": "2026-12-01T03:36:43Z",
+    "lastrevid": 1388965083,
+    "length": 138430,
+    "fullurl": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "editurl": "https://en.wikipedia.org/w/index.php?title=Python_(programming_language)&action=edit",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "description": "General-purpose programming language",
+    "descriptionsource": "local"
+   }
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+[project]
+name = "wikipedia-mcp"
+version = "0.1.0"
+description = "FastMCP server for Wikipedia in any language and Wikimedia Commons media search."
+requires-python = ">=3.10"
+dependencies = [
+    "fastmcp>=4.1.8",
+    "requests>=2.34.2",
+    "python-dotenv>=1.2.3",
+]
+
+[tool.setuptools.packages.find]
+include = ["wikipedia_client*"]
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow running tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["wikipedia_client"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/conftest.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "black>=26.5.1",
+    "isort>=9.0.2",
+    "flake8>=7.4.1",
+    "mypy>=2.3.1",
+]
+test = [
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+]

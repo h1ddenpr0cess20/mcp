@@ -1,0 +1,75 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 2,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 40958608,
+    "ns": 6,
+    "title": "File:Europe orthographic Caucasus Urals boundary (with borders).svg",
+    "index": 1,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 420959,
+      "width": 537,
+      "height": 536,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg/960px-Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 640,
+      "thumbheight": 639,
+      "responsiveUrls": {
+       "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg/1280px-Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "thumbattribs": {
+       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg/960px-Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "decoding": "async",
+       "loading": "lazy",
+       "width": 640,
+       "height": 639,
+       "srcset": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg/1280px-Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x"
+      },
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Europe_orthographic_Caucasus_Urals_boundary_(with_borders).svg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/40958608",
+      "mime": "image/svg+xml"
+     }
+    ]
+   },
+   {
+    "pageid": 153086320,
+    "ns": 6,
+    "title": "File:Blank Europe Map.svg",
+    "index": 2,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 1248141,
+      "width": 680,
+      "height": 540,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Blank_Europe_Map.svg/960px-Blank_Europe_Map.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 640,
+      "thumbheight": 508,
+      "responsiveUrls": {
+       "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Blank_Europe_Map.svg/1280px-Blank_Europe_Map.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "thumbattribs": {
+       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Blank_Europe_Map.svg/960px-Blank_Europe_Map.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "decoding": "async",
+       "loading": "lazy",
+       "width": 640,
+       "height": 508,
+       "srcset": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Blank_Europe_Map.svg/1280px-Blank_Europe_Map.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x"
+      },
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Blank_Europe_Map.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Blank_Europe_Map.svg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/153086320",
+      "mime": "image/svg+xml"
+     }
+    ]
+   }
+  ]
+ }
+}
