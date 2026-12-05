@@ -6,7 +6,7 @@ requires-python = ">=3.9"
 dependencies = [
     "fastmcp>=4.1.8",
     "requests>=2.34.2",
-    "python-dotenv>=1.2.3"
+    "python-dotenv>=1.2.4"
 ]
 
 [tool.pytest.ini_options]
