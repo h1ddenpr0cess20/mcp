@@ -27,8 +27,11 @@ updates:
       - /rapidapi_mcp
       - /shell_mcp
       - /subagent_mcp
+      - /tapo_mcp
+      - /voice_mcp
       - /web_mcp
       - /webshell_mcp
+      - /wikipedia_mcp
       - /yfinance_mcp
     schedule:
       interval: weekly
