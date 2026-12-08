@@ -1,5 +1,9 @@
 # Last.fm MCP Server (FastMCP)
 
+> **Deprecated: not recommended for use.**
+>
+> Last.fm now requires a paid **Pro** subscription to use its API, which is not worth the cost for this project. This server is no longer maintained and is considered deprecated. It is kept in the repository for reference only. For new work, consider a different music metadata source.
+
 This project exposes Last.fm API read methods as MCP tools using **FastMCP**.
 Tools are separated by type (album, artist, chart, geo, library, tag, track, user).
 
@@ -42,7 +46,7 @@ cp .env.example .env
 
 ### API Keys
 - **API Key**: Required for all API calls
-  - Get one at: https://www.last.fm/api/account/create (free, instant)
+  - Get one at: https://www.last.fm/api/account/create (requires a Last.fm Pro subscription for API access)
 - **API Secret**: Required for authenticated operations (scrobbling, loving tracks)
 - **Session Key**: Obtained through authentication flow (for user-specific operations)
 
