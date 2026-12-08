@@ -4,7 +4,9 @@ A collection of Model Context Protocol (MCP) servers built with FastMCP, each se
 
 ## Available Servers
 
-### Last.fm MCP (`lastfm_mcp/`)
+### Last.fm MCP (`lastfm_mcp/`) — Deprecated
+> **Not recommended.** Last.fm requires a paid Pro subscription to use its API, which is not worth the cost. This server is deprecated and no longer maintained.
+
 FastMCP server exposing the entire Last.fm API as MCP tools. Categories include:
 - Artist information, similar artists, top tracks/albums
 - Album metadata and tracks
@@ -13,7 +15,7 @@ FastMCP server exposing the entire Last.fm API as MCP tools. Categories include:
 - Global charts, geo-specific data
 - Tag-based content and search
 
-**Requirements**: Last.fm API key (free from https://www.last.fm/api)
+**Requirements**: Last.fm API key, which requires a Last.fm Pro subscription (https://www.last.fm/api)
 
 ### Grokipedia MCP (`grokipedia_mcp/`)
 FastMCP server for scraping and structuring content from Grokipedia pages.
