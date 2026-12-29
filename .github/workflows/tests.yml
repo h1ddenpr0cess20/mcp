@@ -45,6 +45,7 @@ jobs:
           - blog_mcp
           - blog_mcp/blog
           - colab_shell_mcp
+          - design_mcp
           - docker_shell_mcp
           - firetv_mcp
           - grokipedia_mcp

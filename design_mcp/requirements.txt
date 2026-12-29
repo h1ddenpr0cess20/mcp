@@ -1,0 +1,5 @@
+fastmcp>=4.1.8
+python-dotenv>=1.2.3
+manifold3d>=4.0.0
+numpy>=1.26
+matplotlib>=3.9
