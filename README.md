@@ -145,6 +145,15 @@ FastMCP server for local text-to-speech with Qwen3-TTS, reworked from [qwen-tts-
 
 **Requirements**: PyTorch; an NVIDIA GPU is strongly recommended (Apple Silicon and CPU work, slowly)
 
+### Design MCP (`design_mcp/`)
+FastMCP server for creating 3D-printable designs and exporting them for the slicer. Built on the Manifold geometry library, so every part is a watertight solid. No API key or GPU required; defaults suit a Bambu Lab P1S.
+- Shapes, raised text, extruded and revolved outlines, unions and cuts, holes with countersinks or counterbores, hollowing, and patterns
+- Snap-together ball-and-socket joints (action figure style), pegs with matching holes, and project boxes with fitted lids
+- Printability check: fits the build volume, floating pieces, bed contact, thin walls, overhangs, and PLA weight
+- STL and 3MF export in millimeters, laid out on the plate, served over local HTTP; STL and 3MF import, Bambu Studio projects included
+
+**Requirements**: Nothing beyond Python; set `PRINTER_*` in `.env` for a printer other than the P1S
+
 ### RapidAPI MCP (`rapidapi_mcp/`)
 Suite of FastMCP servers wrapping the RapidAPI integrations used in the [Tyumi](http://github.com/h1ddenpr0cess20/Tyumi) project. Each domain (jobs, finance, food, entertainment, social, real estate, news, search) runs as a separate FastMCP instance.
 
