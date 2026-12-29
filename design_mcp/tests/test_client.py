@@ -1,4 +1,5 @@
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -159,7 +160,7 @@ def test_export_3mf_lays_parts_out_on_the_plate(client):
     result = client.export(["a", "b"], "3mf", filename="my plate!")
     assert result["filename"] == "my_plate.3mf"
     assert result["fits_one_plate"] is True
-    objects = read_3mf(open(result["path"], "rb").read())
+    objects = read_3mf(Path(result["path"]).read_bytes())
     assert [name for name, _, _ in objects] == ["a", "b"]
     for _, verts, _ in objects:
         assert verts[:, 2].min() == pytest.approx(0, abs=1e-4)
